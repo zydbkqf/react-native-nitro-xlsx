@@ -246,7 +246,7 @@ const buffer = await workbook.getBuffer();
 | `setColumn(firstCol, lastCol, width, format?)` | Set column properties |
 | `setRow(row, height, format?)` | Set row properties |
 | `deleteRow(row)` | Delete a row (returns `true` if a row entry existed and was removed) |
-| `deleteColumn(col)` | Delete a column and shift remaining columns left (returns `true` on success) |
+| `deleteColumn(col)` | Delete a column; remaining columns, cells and merged ranges shift left (returns `true` on success) |
 | `setColumnHidden(firstCol, lastCol, hidden)` | Hide/show columns |
 | `setRowHidden(row, hidden)` | Hide/show row |
 
@@ -555,9 +555,10 @@ The following Excel features are not supported and will be ignored when reading 
 
 - When reading XLSX files that contain unsupported features, the library will still read the cell data and formatting, but unsupported elements will be silently ignored.
 - When writing XLSX files, unsupported features cannot be added and will be omitted from the output.
-- `deleteColumn` shifts cell values and formats left; formula references are not rewritten (same limitation as OpenXLSX's `deleteRow`).
+- `deleteColumn` shifts cell values, formats and merged ranges left; formula references are not rewritten (same limitation as OpenXLSX's `deleteRow`).
 - Conditional formatting supports one formula per `cfRule` (OpenXLSX limitation). `colorScale` / `dataBar` / `iconSet` are not supported.
 - `deleteRule` on `XlsxConditionalFormat` always returns `false` (OpenXLSX does not support removing a `cfRule`).
 - Conditional formatting rule `type` / `operator` / `timePeriod` are direct numeric mappings of OpenXLSX enums; passing an out-of-range value results in undefined behavior. Use the exported `CfType` / `CfOperator` / `CfTimePeriod` constants.
 - `setComment` automatically registers an author so the generated `comments.xml` always has a valid `authorId` (verified to open cleanly in Excel/WPS).
+- The vendored OpenXLSX is 0.5.2 with one local deviation: upstream's `assert_always` calls `abort()`; here it throws `XLInternalError` so an internal invariant failure reaches JS as a structured `XlsxError` instead of killing the app. Re-apply it when re-vendoring.
 - `getComment` returns an empty string for a cell without a comment (it does not throw). Use `hasComment` first if you need to distinguish.

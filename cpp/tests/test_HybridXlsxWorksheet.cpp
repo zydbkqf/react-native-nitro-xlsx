@@ -307,6 +307,21 @@ TEST_F(HybridXlsxWorksheetTest, DeleteRowMissingReturnsFalse) {
   EXPECT_FALSE(ws.deleteRow(99));
 }
 
+// OpenXLSX 0.5.2 contract: querying a cell that does not exist must not dereference
+// a null XML node (#409 / #410). Pinned here so a future re-vendor cannot silently regress.
+TEST_F(HybridXlsxWorksheetTest, EmptyCellQueriesAreSafe) {
+  doc->workbook().addWorksheet("EmptyCellQueries");
+  auto ws = doc->workbook().worksheet("EmptyCellQueries");
+  ws.cell(1, 1).value() = "only";
+
+  EXPECT_FALSE(ws.findCell(9, 9).hasFormula());
+  EXPECT_EQ(ws.findCell(9, 9).cellReference().address(), "A1");
+
+  // Reading the value of a cell that was never created is invalid upstream usage; it
+  // must surface as a catchable exception (local assert_always patch), never as abort().
+  EXPECT_THROW(ws.findCell(9, 9).value().type(), OpenXLSX::XLInternalError);
+}
+
 // ========== unmergeCells ==========
 
 TEST_F(HybridXlsxWorksheetTest, MergeThenUnmerge) {
@@ -859,6 +874,48 @@ TEST_F(HybridWorksheetApiTest, DeleteColumnClearsExistingDestination) {
   // (1,1) existed, so it gets cleared; (1,2) receives the value from (1,3).
   EXPECT_TRUE(std::holds_alternative<NullType>(hybrid->getCellValue(1, 1)));
   EXPECT_EQ(hybrid->getCellString(1, 2), "B");
+}
+
+TEST_F(HybridWorksheetApiTest, DeleteColumnShiftsMerges) {
+  hybrid->writeString(1, 2, "merged", std::nullopt);
+  rawSheet().mergeCells("B1:D1");
+
+  EXPECT_TRUE(hybrid->deleteColumn(2));
+
+  ASSERT_EQ(rawSheet().merges().count(), 1u);
+  EXPECT_STREQ(rawSheet().merges().merge(0), "B1:C1");
+}
+
+TEST_F(HybridWorksheetApiTest, DeleteColumnDropsMergeThatCollapses) {
+  hybrid->writeString(1, 1, "merged", std::nullopt);
+  hybrid->writeString(1, 2, "filler", std::nullopt);
+  rawSheet().mergeCells("A1:B1");
+
+  EXPECT_TRUE(hybrid->deleteColumn(1));
+
+  EXPECT_EQ(rawSheet().merges().count(), 0u);
+}
+
+TEST_F(HybridWorksheetApiTest, DeleteColumnKeepsMergeLeftOfDeletedColumn) {
+  hybrid->writeString(1, 1, "merged", std::nullopt);
+  rawSheet().mergeCells("A1:B2");
+  hybrid->writeString(1, 4, "tail", std::nullopt);
+
+  EXPECT_TRUE(hybrid->deleteColumn(3));
+
+  ASSERT_EQ(rawSheet().merges().count(), 1u);
+  EXPECT_STREQ(rawSheet().merges().merge(0), "A1:B2");
+}
+
+TEST_F(HybridWorksheetApiTest, DeleteColumnErasesTrailingColumn) {
+  hybrid->writeString(1, 3, "C1", std::nullopt);
+  hybrid->writeString(2, 3, "C2", std::nullopt);
+
+  EXPECT_TRUE(hybrid->deleteColumn(1));
+
+  EXPECT_EQ(hybrid->getCellString(1, 2), "C1");
+  EXPECT_TRUE(rawSheet().findCell(1, 3).empty());
+  EXPECT_TRUE(rawSheet().findCell(2, 3).empty());
 }
 
 // Bug 5: exceptions must surface as structured XlsxErrors.

@@ -61,6 +61,7 @@ YM      M9  MM    MM MM       MM    MM   d'  `MM.    MM            MM   d'  `MM.
 #include "XLCellReference.hpp"
 #include "XLCellValue.hpp"        // OpenXLSX::XLValueType
 #include "XLContentTypes.hpp"     // OpenXLSX::XLContentType
+#include "XLException.hpp"        // OpenXLSX::XLInternalError (local patch, see below)
 #include "XLRelationships.hpp"    // OpenXLSX::XLRelationshipType
 #include "XLStyles.hpp"           // OpenXLSX::XLStyleIndex
 #include "XLXmlParser.hpp"        // pugixml wrapper
@@ -68,13 +69,19 @@ YM      M9  MM    MM MM       MM    MM   d'  `MM.    MM            MM   d'  `MM.
 /**
  * @brief provide an alternative assert to <cassert> that will not be disabled by optimization compiler flags
  * @param condition will be evaluated and must be true for the program to continue
- * @return no action if condition evaluates true, abort program if condition evaluates false
+ * @return no action if condition evaluates true
+ * @throw OpenXLSX::XLInternalError if condition evaluates false
+ *
+ * LOCAL PATCH (nitro-xlsx, 2026-11-26): upstream calls std::abort() here, which in a React Native
+ * release build terminates the whole application and cannot be caught by the JS layer. Throw an
+ * XLInternalError instead, so the failure surfaces as a regular XLException that the wrapper maps
+ * to a structured XlsxError. Re-apply this patch after re-vendoring OpenXLSX.
  */
 #define assert_always(condition) \
     do { \
         if (!(condition)) { \
-            std::cerr << "Assertion failed: " << #condition << ", file " << __FILE__ << ", line " << __LINE__ << std::endl; \
-            std::abort(); \
+            throw OpenXLSX::XLInternalError( \
+                std::string("Assertion failed: ") + #condition + ", file " __FILE__ ", line " + std::to_string( __LINE__ ) ); \
         } \
     } while( false );
 

@@ -8,6 +8,7 @@
 #include <fstream>
 #include <chrono>
 #include <string>
+#include <vector>
 
 namespace margelo::nitro::xlsx {
 
@@ -190,11 +191,15 @@ bool HybridXlsxWorksheet::deleteColumn(double col) {
           }
         }
       }
-      // Clear the trailing column (only if the cell exists)
-      OpenXLSX::XLCellAssignable trailing = _worksheet.findCell(r, lastCol);
-      if (!trailing.empty()) {
-        trailing.clear(0);
-      }
+    }
+
+    // Drop the stale copies left behind in the trailing column. The shift above moved
+    // every row's last-column content one column to the left, so no row ends up empty.
+    if (lastRow >= 1 && lastCol >= 1) {
+      auto trailing = _worksheet.range(
+          OpenXLSX::XLCellReference(1, static_cast<uint16_t>(lastCol)),
+          OpenXLSX::XLCellReference(static_cast<uint32_t>(lastRow), static_cast<uint16_t>(lastCol)));
+      trailing.eraseRange();
     }
 
     // Shift column widths / hidden state left
@@ -203,6 +208,43 @@ bool HybridXlsxWorksheet::deleteColumn(double col) {
       OpenXLSX::XLColumn dstCol = _worksheet.column(c - 1);
       dstCol.setWidth(srcCol.width());
       dstCol.setHidden(srcCol.isHidden());
+    }
+
+    // Keep <mergeCells> aligned with the shifted cells: merges right of the deleted
+    // column move one column left, merges spanning it shrink by one column, and merges
+    // that collapse to a single cell are dropped.
+    auto& mergeCells = _worksheet.merges();
+    const OpenXLSX::XLMergeIndex mergeCount = mergeCells.count();
+    if (mergeCount > 0) {
+      std::vector<std::string> adjustedMerges;
+      adjustedMerges.reserve(static_cast<size_t>(mergeCount));
+      for (OpenXLSX::XLMergeIndex i = 0; i < mergeCount; ++i) {
+        OpenXLSX::XLCellRange merged = mergeCells.mergeAsRange(i);
+        uint32_t firstRow = merged.topLeft().row();
+        uint16_t firstCol = merged.topLeft().column();
+        uint32_t lastMergedRow = merged.bottomRight().row();
+        uint16_t lastMergedCol = merged.bottomRight().column();
+
+        if (firstCol > targetCol) {
+          firstCol = static_cast<uint16_t>(firstCol - 1);
+          lastMergedCol = static_cast<uint16_t>(lastMergedCol - 1);
+        } else if (lastMergedCol >= targetCol) {
+          lastMergedCol = static_cast<uint16_t>(lastMergedCol - 1);
+        }
+
+        if (lastMergedCol < firstCol) continue;                       // collapsed to nothing
+        if (firstRow == lastMergedRow && firstCol == lastMergedCol) continue;  // single cell
+
+        OpenXLSX::XLCellReference topLeft(firstRow, firstCol);
+        OpenXLSX::XLCellReference bottomRight(lastMergedRow, lastMergedCol);
+        adjustedMerges.push_back(topLeft.address() + ":" + bottomRight.address());
+      }
+
+      // XLMergeCells has no per-entry setter, so rebuild the list.
+      mergeCells.deleteAll();
+      for (const auto& ref : adjustedMerges) {
+        _worksheet.mergeCells(ref);
+      }
     }
 
     return true;
