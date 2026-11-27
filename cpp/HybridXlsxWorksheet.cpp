@@ -193,13 +193,18 @@ bool HybridXlsxWorksheet::deleteColumn(double col) {
       }
     }
 
-    // Drop the stale copies left behind in the trailing column. The shift above moved
-    // every row's last-column content one column to the left, so no row ends up empty.
+    // Drop the stale copies left behind in the trailing column, cell by cell.
+    // XLCellIterator::eraseCell() removes the <c> node but keeps the <row> node, so rows
+    // that only carry formatting (height, hidden, ...) survive, and deleting the last
+    // column does not delete the rows it emptied. XLCellRange::eraseRange() must NOT be
+    // used here: it also removes rows that end up without cells.
     if (lastRow >= 1 && lastCol >= 1) {
       auto trailing = _worksheet.range(
           OpenXLSX::XLCellReference(1, static_cast<uint16_t>(lastCol)),
           OpenXLSX::XLCellReference(static_cast<uint32_t>(lastRow), static_cast<uint16_t>(lastCol)));
-      trailing.eraseRange();
+      for (auto it = trailing.begin(); it != trailing.end(); ++it) {
+        it.eraseCell();
+      }
     }
 
     // Shift column widths / hidden state left
