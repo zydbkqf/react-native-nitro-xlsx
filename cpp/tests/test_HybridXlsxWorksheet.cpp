@@ -918,6 +918,44 @@ TEST_F(HybridWorksheetApiTest, DeleteColumnErasesTrailingColumn) {
   EXPECT_TRUE(rawSheet().findCell(2, 3).empty());
 }
 
+// Regression: deleteColumn must not delete rows as a side effect. A row that only
+// carries formatting (height, no cells) has to survive.
+// Background: commit e187796 cleaned the trailing column with XLCellRange::eraseRange(),
+// which removes rows left without cells. eraseRange() must not delete rows, so the
+// implementation must not use eraseRange() here (see deleteColumn in HybridXlsxWorksheet.cpp).
+TEST_F(HybridWorksheetApiTest, DeleteColumnKeepsFormattingOnlyRows) {
+  hybrid->writeString(1, 1, "A", std::nullopt);
+  hybrid->writeString(1, 2, "B", std::nullopt);
+  hybrid->setRow(5, 30, std::nullopt);  // row 5: height only, zero cells
+
+  ASSERT_EQ(rawSheet().rowCount(), 5u);
+
+  EXPECT_TRUE(hybrid->deleteColumn(1));
+
+  // Row 5 must still exist and keep its height.
+  EXPECT_EQ(rawSheet().rowCount(), 5u);
+  EXPECT_DOUBLE_EQ(rawSheet().row(5).height(), 30.0);
+}
+
+// Regression: deleting the LAST column must not delete rows that it empties out.
+// targetCol == lastCol => no left-shift runs, the cleanup hits the deleted column
+// itself, and every row whose only cell lived there becomes empty.
+// Background: eraseRange() removes those row nodes entirely (it must not delete
+// rows, so the implementation must not use eraseRange() here - see deleteColumn).
+TEST_F(HybridWorksheetApiTest, DeleteColumnKeepsRowsEmptiedByDeletingLastColumn) {
+  hybrid->setRow(2, 30, std::nullopt);  // height first, then the only cell of row 2
+  hybrid->writeString(1, 1, "A", std::nullopt);
+  hybrid->writeString(2, 1, "B", std::nullopt);
+
+  ASSERT_EQ(rawSheet().rowCount(), 2u);
+
+  EXPECT_TRUE(hybrid->deleteColumn(1));  // sole/last column
+
+  // Rows 1 and 2 lose their only cell but must survive as empty rows.
+  EXPECT_EQ(rawSheet().rowCount(), 2u);
+  EXPECT_DOUBLE_EQ(rawSheet().row(2).height(), 30.0);
+}
+
 // Bug 5: exceptions must surface as structured XlsxErrors.
 TEST_F(HybridWorksheetApiTest, ReadErrorsAreWrappedAsXlsxError) {
   try {
