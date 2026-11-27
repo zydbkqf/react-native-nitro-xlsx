@@ -1,4 +1,6 @@
 /*
+SPDX-License-Identifier: BSD-3-Clause
+SPDX-FileCopyrightText: Copyright (c) 2018, Kenneth Troldal Balslev
 
    ____                               ____      ___ ____       ____  ____      ___
   6MMMMb                              `MM(      )M' `MM'      6MMMMb\`MM(      )M'
@@ -518,7 +520,7 @@ bool XLComments::set(std::string const& cellRef, std::string const& commentText,
            try {
                cShape = shape(cellRef); // for existing comments, try to access existing shape
            }
-           catch (XLException const& e) {
+           catch (XLException const & e) {
                newShapeNeeded = true; // not found: create fresh
            }
         }

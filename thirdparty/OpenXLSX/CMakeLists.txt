@@ -1,11 +1,57 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-FileCopyrightText: Copyright (c) 2018, Kenneth Troldal Balslev
+#
+#    ____                               ____      ___ ____       ____  ____      ___
+#   6MMMMb                              `MM(      )M' `MM'      6MMMMb\`MM(      )M'
+#  8P    Y8                              `MM.     d'   MM      6M'    ` `MM.     d'
+# 6M      Mb __ ____     ____  ___  __    `MM.   d'    MM      MM        `MM.   d'
+# MM      MM `M6MMMMb   6MMMMb `MM 6MMb    `MM. d'     MM      YM.        `MM. d'
+# MM      MM  MM'  `Mb 6M'  `Mb MMM9 `Mb    `MMd       MM       YMMMMb     `MMd
+# MM      MM  MM    MM MM    MM MM'   MM     dMM.      MM           `Mb     dMM.
+# MM      MM  MM    MM MMMMMMMM MM    MM    d'`MM.     MM            MM    d'`MM.
+# YM      M9  MM    MM MM       MM    MM   d'  `MM.    MM            MM   d'  `MM.
+#  8b    d8   MM.  ,M9 YM    d9 MM    MM  d'    `MM.   MM    / L    ,M9  d'    `MM.
+#   YMMMM9    MMYMMM9   YMMMM9 _MM_  _MM_M(_    _)MM_ _MMMMMMM MYMMMM9 _M(_    _)MM_
+#             MM
+#             MM
+#            _MM_
+#
+#   Copyright (c) 2018, Kenneth Troldal Balslev
+#
+#   All rights reserved.
+#
+#   Redistribution and use in source and binary forms, with or without
+#   modification, are permitted provided that the following conditions are met:
+#   - Redistributions of source code must retain the above copyright
+#     notice, this list of conditions and the following disclaimer.
+#   - Redistributions in binary form must reproduce the above copyright
+#     notice, this list of conditions and the following disclaimer in the
+#     documentation and/or other materials provided with the distribution.
+#   - Neither the name of the author nor the
+#     names of any contributors may be used to endorse or promote products
+#     derived from this software without specific prior written permission.
+#
+#   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+#   ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+#   WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+#   DISCLAIMED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY
+#   DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+#   (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+#   LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+#   ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+#   (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+#   SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+#
+
 #=======================================================================================================================
 # Preamble
 #=======================================================================================================================
 cmake_minimum_required(VERSION 3.15 FATAL_ERROR)
 set(OPENXLSX_MAJOR_VERSION 0)
 set(OPENXLSX_MINOR_VERSION 5)
-set(OPENXLSX_MICRO_VERSION 1)
-project(OpenXLSX VERSION 0.5.1 LANGUAGES CXX)
+set(OPENXLSX_MICRO_VERSION 2)
+project(OpenXLSX VERSION 0.5.2 LANGUAGES CXX)
 
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_VISIBILITY_INLINES_HIDDEN YES)
@@ -53,6 +99,7 @@ endif()
 #
 option(OPENXLSX_CREATE_DOCS           "Build library documentation (requires Doxygen and Graphviz/Dot to be installed)" ON)
 option(OPENXLSX_BUILD_SAMPLES         "Build sample programs" ON)
+option(OPENXLSX_INSTALL_SAMPLE_SOURCES  "Install sample program sources with OpenXLSX (to share/doc/OpenXLSX/examples)" ON)
 option(OPENXLSX_BUILD_TESTS           "Build and run library tests - currently not functional" OFF)
 option(OPENXLSX_BUILD_BENCHMARKS      "Build and run library benchmarks - currently not functional" OFF)
 option(OPENXLSX_ENABLE_LIBZIP         "Enable using libzip" OFF) # when OFF, default zip library is miniz
@@ -338,13 +385,13 @@ endif()
 manage_dependency(
     LIB_NAME      pugixml
     PACKAGE_NAME  pugixml
-    VERSION       1.15
+    VERSION       1.14
     TYPICAL_NAMES "pugixml" # TBD what these can be
 
     TARGET_NAME         ${PUGIXML_TARGET}
     TARGET_NAME_SYSTEM  ${PUGIXML_TARGET}
     GIT_REPOSITORY  https://github.com/zeux/pugixml.git
-    GIT_TAG         v1.15
+    GIT_TAG         v1.14
     # OPTIONS         "PUGIXML_COMPACT ${OPENXLSX_COMPACT_MODE}" # TBD how to pass on PUGIXML options
 )
 message( VERBOSE "manage_dependency reported puxixml_PROVIDED_TARGET as ${pugixml_PROVIDED_TARGET}, pugixml_INSTALL_TARGET as ${pugixml_INSTALL_TARGET}" )
@@ -370,7 +417,7 @@ if(${OPENXLSX_CREATE_DOCS})
     add_subdirectory(Documentation)
 endif()
 
-if(${OPENXLSX_BUILD_SAMPLES})
+if(${OPENXLSX_BUILD_SAMPLES} OR ${OPENXLSX_INSTALL_SAMPLE_SOURCES})
     add_subdirectory(Examples)
 endif()
 
@@ -391,6 +438,7 @@ message(     STATUS     "   ++ git HEAD (short):                      ${GIT_COMM
 message(     STATUS     "   ++ git HEAD commit timestamp:             ${GIT_COMMIT_ID_TIME}" )
 message(     STATUS     "   ++ Build library documentation:           ${OPENXLSX_CREATE_DOCS}" )
 message(     STATUS     "   ++ Build sample programs:                 ${OPENXLSX_BUILD_SAMPLES}" )
+message(     STATUS     "   ++ Include sample sources in install:     ${OPENXLSX_INSTALL_SAMPLE_SOURCES}" )
 message(     STATUS     "   ++ Build and run library tests:           ${OPENXLSX_BUILD_TESTS}" )
 message(     STATUS     "   ++ Build and run library benchmarks:      ${OPENXLSX_BUILD_BENCHMARKS}" )
 message(     STATUS     "   ++ Enable using libzip:                   ${OPENXLSX_ENABLE_LIBZIP}" )

@@ -1,4 +1,6 @@
 /*
+SPDX-License-Identifier: BSD-3-Clause
+SPDX-FileCopyrightText: Copyright (c) 2018, Kenneth Troldal Balslev
 
    ____                               ____      ___ ____       ____  ____      ___
   6MMMMb                              `MM(      )M' `MM'      6MMMMb\`MM(      )M'
@@ -45,7 +47,6 @@ YM      M9  MM    MM MM       MM    MM   d'  `MM.    MM            MM   d'  `MM.
 
 // ===== External Includes ===== //
 #include <algorithm>
-#include <cassert>
 
 // ===== OpenXLSX Includes ===== //
 #include "XLCell.hpp"
@@ -140,7 +141,7 @@ namespace OpenXLSX
 
         // ===== Otherwise, the cell node and the column number match.
         else {
-            assert(XLCellReference(cellNode.attribute("r").value()).column() == cellNumber);
+            assert_always(XLCellReference(cellNode.attribute("r").value()).column() == cellNumber);
             m_currentCell = XLCell(cellNode, m_dataRange->m_sharedStrings.get());
         }
 

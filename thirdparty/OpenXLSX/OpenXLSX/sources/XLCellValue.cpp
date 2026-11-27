@@ -1,9 +1,55 @@
+/*
+SPDX-License-Identifier: BSD-3-Clause
+SPDX-FileCopyrightText: Copyright (c) 2018, Kenneth Troldal Balslev
+
+   ____                               ____      ___ ____       ____  ____      ___
+  6MMMMb                              `MM(      )M' `MM'      6MMMMb\`MM(      )M'
+ 8P    Y8                              `MM.     d'   MM      6M'    ` `MM.     d'
+6M      Mb __ ____     ____  ___  __    `MM.   d'    MM      MM        `MM.   d'
+MM      MM `M6MMMMb   6MMMMb `MM 6MMb    `MM. d'     MM      YM.        `MM. d'
+MM      MM  MM'  `Mb 6M'  `Mb MMM9 `Mb    `MMd       MM       YMMMMb     `MMd
+MM      MM  MM    MM MM    MM MM'   MM     dMM.      MM           `Mb     dMM.
+MM      MM  MM    MM MMMMMMMM MM    MM    d'`MM.     MM            MM    d'`MM.
+YM      M9  MM    MM MM       MM    MM   d'  `MM.    MM            MM   d'  `MM.
+ 8b    d8   MM.  ,M9 YM    d9 MM    MM  d'    `MM.   MM    / L    ,M9  d'    `MM.
+  YMMMM9    MMYMMM9   YMMMM9 _MM_  _MM_M(_    _)MM_ _MMMMMMM MYMMMM9 _M(_    _)MM_
+            MM
+            MM
+           _MM_
+
+  Copyright (c) 2018, Kenneth Troldal Balslev
+
+  All rights reserved.
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+  - Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+  - Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+  - Neither the name of the author nor the
+    names of any contributors may be used to endorse or promote products
+    derived from this software without specific prior written permission.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+  DISCLAIMED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY
+  DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+ */
+
 //
 // Created by Kenneth Balslev on 19/08/2020.
 //
 
 // ===== External Includes ===== //
-#include <cassert>
 #include <cstring>
 
 // ===== OpenXLSX Includes ===== //
@@ -11,6 +57,7 @@
 #include "XLCellValue.hpp"
 #include "XLException.hpp"
 #include "XLXmlParser.hpp"              // pugixml wrapper
+#include "utilities/XLUtilities.hpp"
 
 using namespace OpenXLSX;
 
@@ -129,9 +176,9 @@ XLCellValueProxy::XLCellValueProxy(XLCell* cell, XMLNode* cellNode)
  : m_cell(cell),
    m_cellNode(cellNode)
 {
-    assert(cell != nullptr);         // NOLINT
-//    assert(cellNode);                 // NOLINT
-//    assert(not cellNode->empty());    // NOLINT
+    assert_always(cell != nullptr);         // NOLINT
+   // assert_always(cellNode);                 // NOLINT
+   // assert_always(not cellNode->empty());    // NOLINT
 }
 
 /**
@@ -198,8 +245,8 @@ XLCellValueProxy::operator XLCellValue() const {
 XLCellValueProxy& XLCellValueProxy::clear()
 {
     // ===== Check that the m_cellNode is valid.
-    assert(m_cellNode != nullptr);      // NOLINT
-    assert(not m_cellNode->empty());    // NOLINT
+    assert_always(m_cellNode != nullptr);       // NOLINT
+    assert_always(not m_cellNode->empty());     // NOLINT
 
     // ===== Remove the type attribute
     m_cellNode->remove_attribute("t");
@@ -224,8 +271,8 @@ XLCellValueProxy& XLCellValueProxy::clear()
 XLCellValueProxy& XLCellValueProxy::setError(const std::string &error)
 {
     // ===== Check that the m_cellNode is valid.
-    assert(m_cellNode != nullptr);      // NOLINT
-    assert(not m_cellNode->empty());    // NOLINT
+    assert_always(m_cellNode != nullptr);       // NOLINT
+    assert_always(not m_cellNode->empty());     // NOLINT
 
     // ===== If the cell node doesn't have a type attribute, create it.
     if (!m_cellNode->attribute("t")) m_cellNode->append_attribute("t");
@@ -256,8 +303,8 @@ XLCellValueProxy& XLCellValueProxy::setError(const std::string &error)
 XLValueType XLCellValueProxy::type() const
 {
     // ===== Check that the m_cellNode is valid.
-    assert(m_cellNode != nullptr);      // NOLINT
-    assert(not m_cellNode->empty());    // NOLINT
+    assert_always(m_cellNode != nullptr);       // NOLINT
+    assert_always(not m_cellNode->empty());     // NOLINT
 
     // ===== If neither a Type attribute or a getValue node is present, the cell is empty.
     if (!m_cellNode->attribute("t") && !m_cellNode->child("v")) return XLValueType::Empty;
@@ -322,8 +369,8 @@ std::string XLCellValueProxy::typeAsString() const
 void XLCellValueProxy::setInteger(int64_t numberValue) // NOLINT
 {
     // ===== Check that the m_cellNode is valid.
-    assert(m_cellNode != nullptr);      // NOLINT
-    assert(not m_cellNode->empty());    // NOLINT
+    assert_always(m_cellNode != nullptr);       // NOLINT
+    assert_always(not m_cellNode->empty());     // NOLINT
 
     // ===== If the cell node doesn't have a value child node, create it.
     if (m_cellNode->child("v").empty()) m_cellNode->append_child("v");
@@ -350,8 +397,8 @@ void XLCellValueProxy::setInteger(int64_t numberValue) // NOLINT
 void XLCellValueProxy::setBoolean(bool numberValue) // NOLINT
 {
     // ===== Check that the m_cellNode is valid.
-    assert(m_cellNode != nullptr);      // NOLINT
-    assert(not m_cellNode->empty());    // NOLINT
+    assert_always(m_cellNode != nullptr);       // NOLINT
+    assert_always(not m_cellNode->empty());     // NOLINT
 
     // ===== If the cell node doesn't have a type child node, create it.
     if (m_cellNode->attribute("t").empty()) m_cellNode->append_attribute("t");
@@ -383,8 +430,8 @@ void XLCellValueProxy::setFloat(double numberValue)
     // check for nan / inf
     if (std::isfinite(numberValue)) {
         // ===== Check that the m_cellNode is valid.
-        assert(m_cellNode != nullptr);      // NOLINT
-        assert(not m_cellNode->empty());    // NOLINT
+        assert_always(m_cellNode != nullptr);       // NOLINT
+        assert_always(not m_cellNode->empty());     // NOLINT
 
         // ===== If the cell node doesn't have a value child node, create it.
         if (m_cellNode->child("v").empty()) m_cellNode->append_child("v");
@@ -416,8 +463,8 @@ void XLCellValueProxy::setFloat(double numberValue)
 void XLCellValueProxy::setString(const char* stringValue) // NOLINT
 {
     // ===== Check that the m_cellNode is valid.
-    assert(m_cellNode != nullptr);      // NOLINT
-    assert(not m_cellNode->empty());    // NOLINT
+    assert_always(m_cellNode != nullptr);       // NOLINT
+    assert_always(not m_cellNode->empty());     // NOLINT
 
     // ===== If the cell node doesn't have a type child node, create it.
     if (m_cellNode->attribute("t").empty()) m_cellNode->append_attribute("t");
@@ -463,8 +510,8 @@ void XLCellValueProxy::setString(const char* stringValue) // NOLINT
 XLCellValue XLCellValueProxy::getValue() const
 {
     // ===== Check that the m_cellNode is valid.
-    assert(m_cellNode != nullptr);      // NOLINT
-    assert(not m_cellNode->empty());    // NOLINT
+    assert_always(m_cellNode != nullptr);       // NOLINT
+    assert_always(not m_cellNode->empty());     // NOLINT
 
     switch (type()) {
         case XLValueType::Empty:

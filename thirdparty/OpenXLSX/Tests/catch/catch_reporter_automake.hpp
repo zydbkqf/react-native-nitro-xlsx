@@ -1,4 +1,6 @@
 /*
+ *  SPDX-License-Identifier: BSL-1.0
+ *  SPDX-FileCopyrightText: Copyright 2017 Justin R. Wilson. All rights reserved.
  *  Created by Justin R. Wilson on 2/19/2017.
  *  Copyright 2017 Justin R. Wilson. All rights reserved.
  *

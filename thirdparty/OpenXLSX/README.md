@@ -3,9 +3,12 @@
 OpenXLSX is a C++ library for reading, writing, creating and modifying
 Microsoft Excel® files, with the .xlsx format.
 
+## Library Version 0.5.2
+This version refers to the "work in progress" in the [development branch](https://codeberg.org/lars_uffmann/OpenXLSX/src/branch/development-aral). The version tag may or may not align with the one in the development branch, and the final version tag may be higher than 0.5.2.
+
 ## Library Version 0.5.1
 
-This version, with updates from 2026-06-13, is the [latest release](https://github.com/troldal/OpenXLSX/releases).
+This version, with updates from 2026-06-13, is the [latest release](https://codeberg.org/lars_uffmann/OpenXLSX/releases).
 
 ## Table of Contents
 
@@ -37,6 +40,10 @@ This version, with updates from 2026-06-13, is the [latest release](https://gith
 
 **Note:** generally, for features awaiting implementation, refer to the open issues in the repository
 
+* support for (color) themes:
+  * worksheets can have one or zero theme relationships
+  * the workbook can have a theme to use as default
+  * accordingly, a property linked by theme (e.g. a font color) can only be fully evaluated by providing a worksheet (theme)
 * tables/filters
 * true hyperlink support
 * postponed (may not be done at all): when OPENXLSX_MONOLITHIC_LIBRARY=ON, use target_link_interface instead of target_link_library for remaining dependencies (libzip/miniz, pugixml) to allow installing only monolithic library (currently the monolithic file is built, but not installed)
@@ -45,10 +52,52 @@ This version, with updates from 2026-06-13, is the [latest release](https://gith
 * XLWorksheet: support for Rich Text elements in cell strings
 * TBD: implement `BUILD_SHARED_LIBS` functionality in `Makefile.GNU`
 * TBD: in `Makefile.GNU`, check for available dependencies and error out if any are missing
+* Tests: fix the currently failing test cases (4 out of 14) and assertions (14 out of 616)
 
 ## Most recent changes
 
-For the latest functionality updates, please refer to the development branch. Feel free to [have a look](https://github.com/troldal/OpenXLSX/tree/development-aral). This way you don't have to wait until the main repository is updated.
+For the latest functionality updates, please refer to the development branch. Feel free to [have a look](https://codeberg.org/lars_uffmann/OpenXLSX/src/branch/development-aral). This way you don't have to wait until the main repository is updated.
+
+### (aral-matrix) 04 September 2026 - Examples are now installed with OpenXLSX
+* when installing OpenXLSX, the Demos (1-10 and 1A) source code will now also be installed, to `DESTINATION share/doc/OpenXLSX/examples` - on linux that evaluates to `/usr/local/share/doc/OpenXLSX/examples/`
+* additionally, a gnu `Makefile` and a cmake configuration `CMakeLists.txt` will be installed that are suitable to build the Demos with the configured library type (shared vs. static)
+* new cmake `option(OPENXLSX_INSTALL_SAMPLE_SOURCES  "Install sample program sources with OpenXLSX (to share/doc/OpenXLSX/examples)" ON)`. This option will allow installing the `OpenXLSX` Demo programs without actually building the Demo executables themselves (use case debian package)
+
+### (aral-matrix) 01 September 2026 - polished OpenXLSX for debian packaging
+* `XLConstants.hpp`: added forgotten include for `cstdint`
+* `XLCellIterator.cpp` and `XLRow.cpp`: fixed typos that lintian was complaining about when building debian package (bad spelling changed to -> occurred)
+* `CMakeLists.txt`: lowered(!) required `pugixml` version to `1.14` as OpenXLSX does not have a strict dependency on features new to `1.15` and debian stable (trixie) currently does not provide `1.15`
+* `OpenXLSX/CMakeLists.txt`: accordingly, also lowered the required `pugixml` version to `1.14` for the `OpenXLSX.pc` `pkg-config` file
+
+### (aral-matrix) 23 August 2026 - `XLFont::fontDataBarColor()` added, `XLDataBarColor` experimental methods added to get/set raw XML
+* `XLStyles`: added `XLFont::fontDataBarColor()` to get a mutable color object in preparation to eventually fix https://codeberg.org/lars_uffmann/OpenXLSX/issues/404 Problem No 1
+* `XLStyles`: added experimental `std::string XLDataBarColor::rawXml()` and `bool XLDataBarColor::setRawXml(std::string xml)` functions - API is not yet guaranteed to be final
+
+### (aral-matrix) 03 August 2026 - `XLCellIterator` bugfixes: `XLCellReverseIterator`, `XLCellIterator::operator--` and `eraseCell` should now behave well with each other, `XLMergeCells` enhanced
+* `XLCellIterator.hpp`: did some bugfixes and updates to `XLCellIterator` to establish compatibility with new `XLCellIterator::operator--` (used by `XLCellReverseIterator`)
+* `XLCellIterator.hpp`: bugfixes in `eraseCell` - this was not behaving well at all with decremented iterators, hopefully this is now working smoothly
+* `XLMergeCells`: added function `XLCellRange mergeAsRange(XLMergeIndex index)` to facilitate accessing the `topLeft` / `bottomRight` cell of a merge & perform some action (e.g. delete all merges that start below a certain row)
+* `XLMergeCells`: changed return type of `::count()` and type of `XLMaxMergeCells` to `XLMergeIndex` for direct use (with pedantic warnings) as index of `::merge` (`::operator[]`) and `mergeAsRange`
+* `XLCellAssignable`: added copy and move constructors to address issue https://codeberg.org/lars_uffmann/OpenXLSX/issues/408
+* updated Tests to work with minimally changed API (`XLDocument::create` without second parameter `bool forceOverwrite` is deprecated)
+* `XLWorksheet`: added support for XML tag `sheetFormatPr` in class `XLSheetFormatProperties` - this also allows OpenXLSX to create new columns correctly respecting `defaultColWidth`
+
+### (aral-matrix) 24 July 2026 - work on issues
+* `XLConstants.hpp`: added a helper function `OpenXLSX::b` that trivially converts a boolean value into a string (`true`, `false`) like so: `std::cout << b( val ) << std::endl;`
+* `XLCell::hasFormula`: fix issue #409: return false if current cell (this) is empty
+* `XLCell::cellReference`: fix issue #410: return default constructed `XLCellReference` (A1) if current cell (this) is empty
+* `XLCell::offset`: fix in line with #409 and #410: return default constructed `XLCell` if current cell (this) is empty
+* `XLUtilities.hpp` function `getRowNode`: added `XLInternalError` exception in case of empty `sheetDataNode`
+* new function `bool XLCellIterator::eraseCell()`: erase cell XML, but leave row XML even if row becomes empty - returns `true` only if a cell was actually deleted
+* new function `uint64_t XLCellRange::eraseRange()`: erase XML for all cells in the range - returns the amount of cells actually deleted. Will also delete XML for rows that become empty.
+* `Examples/Demo5`: added optional tests for the new erase functions, activated by command line arguments. All tests trigger an additional save operation after deletion of cells.
+  * `iterator-erase`: erases ca. 10000 lines via `XLCellIterator::eraseCell`
+  * `range-erase`: erases ca. 10000 lines via `XLCellRange::eraseRange`
+  * `full-erase`: extends the range to be deleted from 10000 lines to the whole worksheet
+* implemented reverse iteration over `XLCellRange`:
+  * new class `XLCellReverseIterator` (XLCellIterator.hpp)
+  * implemented `XLCellRange::rbegin()` and `XLCellRange::rend()` to reverse-iterate over a row range
+  * `XLCellRange` now supports use with `XLReverseRange` for reverse iteration over cells without iterator
 
 ### (aral-matrix) 13 June 2026 - major changes to cmake configuration, some minor patches
 * upped OpenXLSX library version to `0.5.1` - git tag will be updated in one of the next commits
@@ -60,7 +109,7 @@ For the latest functionality updates, please refer to the development branch. Fe
 * Zippy.hpp & LibZip.hpp loadArchiveData bugfix: changed fopen file mode from r to rb (binary)
 * XLStyles bugfix: root XML nodes are now created (if necessary) with a sorted insertion using m_nodeOrder
 * XLProperties, XLAppProperties, XLVmlDrawing, XLWorkbook bugfixes: ensure required XML namespaces of document root node
-* XLWorksheet: constructor now always deletes the worksheet's <dimension> tag - added `void XLWorksheet::setDimension` functions to set it, with auto-calculation of last cell, if desired. This addresses [issue 361](https://github.com/troldal/OpenXLSX/issues/361). Supported function overloads:
+* XLWorksheet: constructor now always deletes the worksheet's <dimension> tag - added `void XLWorksheet::setDimension` functions to set it, with auto-calculation of last cell, if desired. This addresses [issue 361](https://codeberg.org/lars_uffmann/OpenXLSX/issues/361). Supported function overloads:
 ```
 void XLWorksheet::setDimension(XLCellReference topLeft, XLCellReference bottomRight, bool autoCalculateLastCell);
 void XLWorksheet::setDimension(std::string topLeft, std::string bottomRight);
@@ -197,7 +246,7 @@ git --version; cmake --version; gcc --version; g++ --version
 
 In MSYS2 MinGW 64‑bit shell
 ```bash
-git clone https://github.com/troldal/OpenXLSX <destination-folder>
+git clone https://codeberg.org/lars_uffmann/OpenXLSX <destination-folder>
 
 cd <destination-folder>
 mkdir build; cd build
@@ -775,7 +824,7 @@ transition to the new version instead.
 * upped the OpenXLSX version tag to 0.4.2
 
 ### (aral-matrix) 14 July 2025 - minor bugfixes & a test of signed commits
-* addressed issue https://github.com/troldal/OpenXLSX/issues/368
+* addressed issue https://codeberg.org/lars_uffmann/OpenXLSX/issues/368
 * configured commit signature for a development machine
 
 ### (aral-matrix) 04 May 2025 - moved file system access functions (shared by zip implementations and XLDocument) to detail/OpenXLSXFileSystemTools.hpp
@@ -788,21 +837,21 @@ transition to the new version instead.
 * ```CMakeLists.txt```: Option ```OPENXLSX_ENABLE_LIBZIP``` activates libzip use, disabling the option defaults to the miniz / Zippy wrapper
 * ```CMakeLists.txt```: Option ```OPENXLSX_ENABLE_LIBZIP_EXAMPLE``` replaces the prior use of OPENXLSX_ENABLE_LIBZIP for ```Demo1A```
 * API remains unchanged
-* fixes for old pull requests https://github.com/troldal/OpenXLSX/pull/191 (AmigaOS paths) and https://github.com/troldal/OpenXLSX/pull/210 (Windows style paths) have been incorporated into both zip library wrapper classes
+* fixes for old pull requests https://codeberg.org/lars_uffmann/OpenXLSX/pulls/191 (AmigaOS paths) and https://codeberg.org/lars_uffmann/OpenXLSX/pulls/210 (Windows style paths) have been incorporated into both zip library wrapper classes
 * **CAUTION**: for the libzip implementation, there is still a minor unresolved conflict when modifying archives created with other tools / prior versions of OpenXLSX (or the miniz version): The resulting archive's general purpose flag bits will not be set to UTF-8 when the flag is set for individual files. This works fine with LibreOffice, but ```unzip``` complains about the flag mismatch. *This issue is on my to-to list.*
 
 ### (aral-matrix) 20 April 2025 - added validation of worksheet names when creating, renaming or cloning worksheets to address #358
 * added ```bool XLDocument::validateSheetName(std::string sheetName, bool throwOnInvalid = false)``` - can be called by the user to test whether a name would throw
 * if ```XLSheet::setName```, ```XLWorkbook.addWorksheet``` or ```XLWorkbook.cloneSheet``` are invoked with a name for which ```validateSheetName``` would return false, an ```XLInputError``` is thrown with the validation rule that was violated.
-* this change addresses https://github.com/troldal/OpenXLSX/issues/358
+* this change addresses https://codeberg.org/lars_uffmann/OpenXLSX/issues/358
 
 **CAUTION**: this change is potentially code-breaking as it can throw an exception on code that previously executed without errors - However, when it throws, previous versions would have produced a workbook that Excel refuses to read.
 
 ### (aral-matrix) 12 April 2025 - added cmake option(OPENXLSX_ENABLE_LTO "Enables Link-Time Optimization (LTO)" ON)
-* merged pull request https://github.com/troldal/OpenXLSX/pull/355 adding the cmake option ```OPENXLSX_ENABLE_LTO``` that permits disabling link-time optimization altogether. It remains ```ON``` by default.
+* merged pull request https://codeberg.org/lars_uffmann/OpenXLSX/pulls/355 adding the cmake option ```OPENXLSX_ENABLE_LTO``` that permits disabling link-time optimization altogether. It remains ```ON``` by default.
 
 ### (aral-matrix) 08 April 2025 - XLMergeCells: remove <mergeCells> element from worksheet XML when merge count is 0 - addresses #351
-* ```XLMergeCells``` is now constructed with the worksheet root XML node (unfortunately necessary) and will use this access to create/delete the <mergeCells> node as necessary, this addresses https://github.com/troldal/OpenXLSX/issues/351
+* ```XLMergeCells``` is now constructed with the worksheet root XML node (unfortunately necessary) and will use this access to create/delete the <mergeCells> node as necessary, this addresses https://codeberg.org/lars_uffmann/OpenXLSX/issues/351
 * added a function ```XLMergeCells::deleteAll``` to clear all merges in the worksheet
 * added a typedef ```XLMergeIndex``` as the parameter / return type for all functions using a merge index - the underlying ```int32_t``` remains unchanged
 * added a ```constexpr const XLMergeIndex XLMergeNotFound = -1``` for code readability
@@ -816,25 +865,25 @@ transition to the new version instead.
 
 ### (aral-matrix) 23 March 2025 - XLStyles: get bool settings when omitted attribute shall default to true - addresses #347
 * added function ```getBoolAttributeWhenOmittedMeansTrue``` to ```XLUtilities```
-* ```XLStyles``` ```XLFont```: changed bool getter functions to return ```true``` when tag exists, but attribute ```val``` is omitted, to be in line with OOXML spec. This addresses https://github.com/troldal/OpenXLSX/issues/347. Affected getters: ```bold()```, ```italic()```, ```strikethrough()```, ```outline()```, ```shadow()```, ```condense()```, ```extend()```
+* ```XLStyles``` ```XLFont```: changed bool getter functions to return ```true``` when tag exists, but attribute ```val``` is omitted, to be in line with OOXML spec. This addresses https://codeberg.org/lars_uffmann/OpenXLSX/issues/347. Affected getters: ```bold()```, ```italic()```, ```strikethrough()```, ```outline()```, ```shadow()```, ```condense()```, ```extend()```
 
 ### (aral-matrix) 16 March 2025 - XLSheet::findCell added to address #333, setting an XLFormula to an empty string now deletes the formula
 * added function(s) ```XLSheet::findCell``` that allow to try and fetch a cell without creating the row/cell XML (like the non-creating XLCellIterator). This function complements ```XLSheet::cell``` (which always creates the XML cell node and returns a valid object)
 * after using ```findCell```, the returned ```XLCellAssignable::empty()``` method must be checked to ensure success before accessing any cell properties
-* ```XLSheet::findCell``` provides a solution to https://github.com/troldal/OpenXLSX/issues/333, a demonstration of this solution has been added to ```Demo1.cpp```
+* ```XLSheet::findCell``` provides a solution to https://codeberg.org/lars_uffmann/OpenXLSX/issues/333, a demonstration of this solution has been added to ```Demo1.cpp```
 * setting ```XLFormula``` to an empty (zero-length) string will now delete the formula XML node from the cell without further actions
 
 ### (aral-matrix) 16 March 2025 XLSheet: fixed issue #338 - align cmake_minimum_required to be VERSION 3.15 everywhere
-* in response to https://github.com/troldal/OpenXLSX/issues/338, updated all occurrences of ```CMakeLists.txt``` in ```Examples/external/nowide/*``` to have cmake_minimum_required VERSION 3.15
+* in response to https://codeberg.org/lars_uffmann/OpenXLSX/issues/338, updated all occurrences of ```CMakeLists.txt``` in ```Examples/external/nowide/*``` to have cmake_minimum_required VERSION 3.15
 
 ### (aral-matrix) 15 March 2025 XLSheet: fixed issue #337 - assign tabSelected value with newly created attribute if it didn't exist
-* in response to https://github.com/troldal/OpenXLSX/issues/337, added a forgotten assignment to ```XLSheet.cpp```
+* in response to https://codeberg.org/lars_uffmann/OpenXLSX/issues/337, added a forgotten assignment to ```XLSheet.cpp```
 
 ### (aral-matrix) 17 February 2025 added some comments to XLSheet class definition to clarify that the sheet index is 1-based (issue #332)
-* in response to https://github.com/troldal/OpenXLSX/issues/332, added (doxygen) documentation to ```XLSheet.hpp``` clarifying that sheet index is 1-based
+* in response to https://codeberg.org/lars_uffmann/OpenXLSX/issues/332, added (doxygen) documentation to ```XLSheet.hpp``` clarifying that sheet index is 1-based
 
 ### (aral-matrix) 14 February 2025 Added cctype includes to XLSheet and XLDrawing, resolving issue #330
-* in response to https://github.com/troldal/OpenXLSX/issues/330, added ```#include <cctype>``` to ```XLSheet.cpp``` and ```XLDrawing.cpp```
+* in response to https://codeberg.org/lars_uffmann/OpenXLSX/issues/330, added ```#include <cctype>``` to ```XLSheet.cpp``` and ```XLDrawing.cpp```
 
 ### (aral-matrix) 05 February 2025 - XLDocument patch to address issue #279 about conflicting stat / _stat definitions
 * XLDocument is now using custom names (```STAT```, ```STATSTRUCT```) to link to the platform specific implementation of ```stat``` without naming conflicts
@@ -843,7 +892,7 @@ transition to the new version instead.
 
 Before I start working on the next items on my to-do list (tables/filters, hyperlink support), I am merging all recent patches into master. I have not yet had much feedback on whether the changes work with MS Office, but I am confident that if you discover any issues, I can fix them quickly.
 
-Should you experience stability issues, please revert to commit https://github.com/troldal/OpenXLSX/commit/4ed9c97ad613526bf1544296acd24639dcbe2846 and submit a bug report.
+Should you experience stability issues, please revert to commit https://codeberg.org/lars_uffmann/OpenXLSX/commit/4ed9c97ad613526bf1544296acd24639dcbe2846 and submit a bug report.
 
 ***New features***
 * support for creating / reading / modifying / deleting comments is now implemented in ```XLComments``` -> see ```Demo1.cpp```
@@ -851,7 +900,7 @@ Should you experience stability issues, please revert to commit https://github.c
 * ```XLDocument::cleanupSharedStrings()``` can now be called manually to rewrite the shared strings cache (and remove all strings that are no longer referenced from any cell)
 
 ### (aral-matrix) 02 February 2025 - Support for cleaning up shared strings (issue #193), XLRowIterator no longer creates missing rows unless iterator is dereferenced
-* ```XLDocument``` now has a member function ```void cleanupSharedStrings()``` that will reindex shared strings for the complete workbook and remove all shared strings that are no longer referenced anywhere, or that have been set to the empty string. This addresses https://github.com/troldal/OpenXLSX/issues/193.
+* ```XLDocument``` now has a member function ```void cleanupSharedStrings()``` that will reindex shared strings for the complete workbook and remove all shared strings that are no longer referenced anywhere, or that have been set to the empty string. This addresses https://codeberg.org/lars_uffmann/OpenXLSX/issues/193.
 * Added support for non-creating ```XLRowIterator```: can now iterate over a range of rows and test ```bool XLRowIterator::rowExists()``` before accessing it. This allows to skip non-existing rows without creating them. Functionality is analogous to ```XLCellIterator``` and ```bool XLCellIterator::cellExists()```
 * Accordingly, fetching an ```XLWorksheet::range(..)``` will no longer create all missing rows in the range
 * Added to ```XLCellValueProxy``` two functions to manipulate shared string indexes directly, bypassing ```XLSharedStrings```:
@@ -896,27 +945,27 @@ This feature is still in alpha stage, with a few open TBDs:
 * as the title says - the XLQueryType::QuerySheetIndex query implementation was missing from XLDocument::execQuery, meaning XLSheetBase::index() would either throw or return nonsense - today's patch finally implemented the function
 
 ### (aral-matrix) 10 January 2025 deletion of worksheet rows from OOXML, bugfix for XLCellValue(Proxy)::get
-* added bool XLWorksheet::deleteRow(uint32_t rowNumber) - can be used to eliminate rows from OOXML - no renumbering of rows behind is performed, the row entry is simply removed from OOXML, this addresses https://github.com/troldal/OpenXLSX/issues/156
+* added bool XLWorksheet::deleteRow(uint32_t rowNumber) - can be used to eliminate rows from OOXML - no renumbering of rows behind is performed, the row entry is simply removed from OOXML, this addresses https://codeberg.org/lars_uffmann/OpenXLSX/issues/156
 * templated getter T XLCellValue(Proxy)::get() now uses a workaround (due to undefined behavior) when getting a temporary string_view or (const) char * - this functionality was only safe when called with a persistent XLCellValue(Proxy) variable - users should not use this template to fetch a string reference type as it may be removed in the future
 * introduced ```XLKeepCellValue::privateGet``` as a library internal that can be used with the old behavior for performance reasons, from functions that can guarantee the validity of the XLCellValue for the duration of access to the string reference
-* in line with the change to the templated getter, the ```std::ostream& operator<<```for XLCellValue and XLCellValueProxy now fetch string types as ```std::string```, this addresses https://github.com/troldal/OpenXLSX/issues/166
+* in line with the change to the templated getter, the ```std::ostream& operator<<```for XLCellValue and XLCellValueProxy now fetch string types as ```std::string```, this addresses https://codeberg.org/lars_uffmann/OpenXLSX/issues/166
 
 ### (aral-matrix) 10 January 2025 - bugfixes to XLDateTime, implicit conversion to double for integer, bool cell values
-* XLDateTime::tm() BUGFIX: added overflow handling in rounded seconds at the end of a minute to address https://github.com/troldal/OpenXLSX/issues/138
+* XLDateTime::tm() BUGFIX: added overflow handling in rounded seconds at the end of a minute to address https://codeberg.org/lars_uffmann/OpenXLSX/issues/138
 * XLDateTime::tm() BUGFIX: account for fractions (time of day) in loops counting year & month
 * XLDateTime::tm() precaution: added safeguards against infinite loops counting year & month
 * XLCellValue: added implicit conversion from integer & bool for ```XLCellValue::get<double>()``` and ```XLCellValue::get<XLDateTime>()```. Note: implicit conversion from string is available in ```VisitXLCellValueTypeToDouble```, but disabled (forced throw)
 
 ### (aral-matrix) 09 January 2025 - Support for XLWorksheet protection
-* fixed some missing symbol exports when building the shared library - this addresses https://github.com/troldal/OpenXLSX/issues/316.
+* fixed some missing symbol exports when building the shared library - this addresses https://codeberg.org/lars_uffmann/OpenXLSX/issues/316.
 * ensured that utility functions get exported to shared library build: ```XLCfTypeFromString```, ```XLCfTypeToString```, ```XLCfOperatorFromString```, ```XLCfOperatorToString```, ```XLCfTimePeriodFromString```, ```XLCfTimePeriodToString```
-* BUGFIX XLSheet: added ```XLSheet::isActive``` and ```XLSheet::setActive``` function definitions to ensure bug-free export of symbols to shared library - this addresses https://github.com/troldal/OpenXLSX/issues/316 - please do not ask me why this was never a problem for the static build, I am simply not smart enough to understand that :P
+* BUGFIX XLSheet: added ```XLSheet::isActive``` and ```XLSheet::setActive``` function definitions to ensure bug-free export of symbols to shared library - this addresses https://codeberg.org/lars_uffmann/OpenXLSX/issues/316 - please do not ask me why this was never a problem for the static build, I am simply not smart enough to understand that :P
 * BUGFIX XLDocument: added explicit OPENXLSX_EXPORT macro to new global utility functions ```BinaryAsHexString```, ```ExcelPasswordHash```, ```ExcelPasswordHashAsString``` so that they are also exported when the shared library is being built
 * added XLWorksheet protection settings demo to Demo1
 * added ```ExcelPasswordHash``` and ```ExcelPasswordHashAsString``` to XLDocument as global utility functions
 * made ```BinaryAsHexString``` a global utility function so that XLWorksheet can use them as well
 * moved functions ```hexDigit``` and ```BinaryAsHexString``` from XLRelationships to XLDocument
-* added sheet protection & password (hash) functionality to XLWorksheet (exclusive, not for XLChartsheet) - see Demo1 for usage. This addresses https://github.com/troldal/OpenXLSX/issues/311
+* added sheet protection & password (hash) functionality to XLWorksheet (exclusive, not for XLChartsheet) - see Demo1 for usage. This addresses https://codeberg.org/lars_uffmann/OpenXLSX/issues/311
     * setter functions:
         * ```bool protectSheet(bool set = true)```
         * ```bool protectObjects(bool set = true)```
@@ -952,11 +1001,11 @@ This feature is still in alpha stage, with a few open TBDs:
 * added ```std::string XLWorksheet::sheetProtectionSummary()``` for easy control of established settings
 
 ### (aral-matrix) 08 January 2025 - Support for XLWorksheet conditional formatting (experimental)
-This is a major patch to address https://github.com/troldal/OpenXLSX/issues/315 - conditional formatting is now implemented in an experimental stage.
+This is a major patch to address https://codeberg.org/lars_uffmann/OpenXLSX/issues/315 - conditional formatting is now implemented in an experimental stage.
 * XLWorksheet: added support for conditional formatting (rules)
 * XLStyles: added differential cell formats (dxfs) support required by conditional formatting
 * moved class ```XLUnsupportedElement``` from XLStyles to XLXmlFile header, so that XLWorksheet can use it for conditional formatting functionality
-* XLChartSheet: added ```bool isActive_impl()``` and ```bool setActive_impl()``` as no-op function stubs in the hopes this resolves https://github.com/troldal/OpenXLSX/issues/316
+* XLChartSheet: added ```bool isActive_impl()``` and ```bool setActive_impl()``` as no-op function stubs in the hopes this resolves https://codeberg.org/lars_uffmann/OpenXLSX/issues/316
 
 ***experimental*** in this case means:
 * users are kindly requested to verify that the generated OOXML behaves well with MS Office (I can't promise yet I got the node order right for all scenarios)
@@ -976,27 +1025,27 @@ This is a major patch to address https://github.com/troldal/OpenXLSX/issues/315 
 * this was a function mainly foreseen for debugging purposes, but not serving any practical purpose, it was removed again
 
 ### (aral-matrix) 25 December 2024 - XLStyles: fixed implementation of ```strike```(through) font property to address issue #314
-* XLStyles: if the attribute ```val``` is omitted in the ```<strike>``` XML tag, the value is now interpreted as ```true``` as described in the format specification - previously this was wrongly interpreted as "strikethrough is not set". This addresses issue https://github.com/troldal/OpenXLSX/issues/314
+* XLStyles: if the attribute ```val``` is omitted in the ```<strike>``` XML tag, the value is now interpreted as ```true``` as described in the format specification - previously this was wrongly interpreted as "strikethrough is not set". This addresses issue https://codeberg.org/lars_uffmann/OpenXLSX/issues/314
 
 ### (aral-matrix) 23 December 2024 - XLStyles, XLSheet, XLUtilities: moved XML node insertion functions to XLUtilities, introduced m_nodeOrder in XLSheet for ordered insert of root nodes
 * XLSheet now also uses the ordered insert functionality added on 2024-12-19. Required functions were moved from XLStyles to XLUtilities.
 
 ### (aral-matrix) 20 December 2024 - XLXmlFile and derived classes (XLWorksheet!) now expose a ::valid() method
-* addressed https://github.com/troldal/OpenXLSX/issues/312 on a lower level, all classes derived from XLXmlFile now have a bool valid() method that will return true if a non-nullptr XML data block is linked to the class. For the user, this mostly matters in XLWorksheet, XLWorkbook & XLStyles
-* while addressing issue #312, implemented explicit copy/move constructors and assignment operators for XLStyles, which should also address https://github.com/troldal/OpenXLSX/issues/310
+* addressed https://codeberg.org/lars_uffmann/OpenXLSX/issues/312 on a lower level, all classes derived from XLXmlFile now have a bool valid() method that will return true if a non-nullptr XML data block is linked to the class. For the user, this mostly matters in XLWorksheet, XLWorkbook & XLStyles
+* while addressing issue #312, implemented explicit copy/move constructors and assignment operators for XLStyles, which should also address https://codeberg.org/lars_uffmann/OpenXLSX/issues/310
 
 ### (aral-matrix) 19 December 2024 - XLStyles enhancement to address issues #304 and #305 - artificial ordering of XML elements
-* In order to address https://github.com/troldal/OpenXLSX/issues/304 and https://github.com/troldal/OpenXLSX/issues/305, some XLStyles classes now support a strict predefined XML element node order
+* In order to address https://codeberg.org/lars_uffmann/OpenXLSX/issues/304 and https://codeberg.org/lars_uffmann/OpenXLSX/issues/305, some XLStyles classes now support a strict predefined XML element node order
 
 ### (aral-matrix) 18 December 2024 - Bugfix for Issue #283 - shared strings cache was not cleared upon XLDocument::Close
-* BUGFIX XLDocument::close: shared strings cache is now being cleared on doc close, this addresses issue https://github.com/troldal/OpenXLSX/issues/283
+* BUGFIX XLDocument::close: shared strings cache is now being cleared on doc close, this addresses issue https://codeberg.org/lars_uffmann/OpenXLSX/issues/283
 * zippy.hpp minor bugfix in ZipArchive::Close: m_IsOpen was not set to false
 * Demo10: improved borders demo
 * XLStyles: XLDataBarColor::setTheme now supports parameter ```XLDeleteProperty == XLInvalidUInt32 == 0xffffffff``` to delete the theme attribute from XML. This was necessary because even an empty ```theme=""``` attribute affects formatting.
 * XLStyles appendAndGetAttribute / appendAndSetAttribute: removed a redundant check for ```not node.empty()```
 
 ### (aral-matrix) 17 December 2024 - Added exemplary use of XLBorder to Examples/Demo10.cpp
-* in response to https://github.com/troldal/OpenXLSX/issues/309, added use of XLBorder to Demo10
+* in response to https://codeberg.org/lars_uffmann/OpenXLSX/issues/309, added use of XLBorder to Demo10
 
 ### (aral-matrix) 15 December 2024 - Bugfix for Issues 306 and #297, default-disable XLDocument & XLStyles warnings about unsupported tags (#296)
 
@@ -1005,7 +1054,7 @@ This is a major patch to address https://github.com/troldal/OpenXLSX/issues/315 
 
 ### (aral-matrix) 09 December 2024 - Bugfix for XLDateTime (hopefully final ;)
 
-Reviewed the XLDateTime code in response to https://github.com/troldal/OpenXLSX/issues/299 and fixed a bug that I think I may have introduced myself. Apologies, dates should now correctly construct from ```double```, ```struct tm``` and ```time_t``` and convert back to ```struct tm```.
+Reviewed the XLDateTime code in response to https://codeberg.org/lars_uffmann/OpenXLSX/issues/299 and fixed a bug that I think I may have introduced myself. Apologies, dates should now correctly construct from ```double```, ```struct tm``` and ```time_t``` and convert back to ```struct tm```.
 
 ### (aral-matrix) 27 October 2024 - Bugfix for XLSheet::mergeCells
 
@@ -1099,7 +1148,7 @@ Merged development branch into the main branch. In summary:
       * Example: ```insert_child_before("x:row", curRow )``` in the ```<y:sheetData>``` node will strip the ```x:``` and insert a row element named ```<y:row>```, using the parent node's namespace
     * all XMLNode functions where the namespace could be relevant (see ```OpenXLSX/headers/XLXmlParser.hpp```) take as an optional last argument a ```bool force_ns``` that - if true - will respect a namespace passed into the function for node creation / access. A helper ```const bool OpenXLSX::XLForceNamespace = true``` is available for code readability
       * Example: ```XMLNode::insert_child_before("x:row", curRow, XLForceNamespace)``` in the ```<y:sheetData>``` node like above, will insert a row element named ```x:row```
-  * OpenXLSX by default assumes that worksheet relationship IDs are sequential and stored in the form ```id="rId##"``` where ```##``` is the sequence number, and when a new component is added to the workbook, a new relationship ID is determined by taking the highest existing value within the workbook, and adding +1 to it. During investigation of [https://github.com/troldal/OpenXLSX/issues/254] a workbook was found to use (seemingly) random 64 bit integers, stored in the form ```r:id="Rxx"```, with ```xx``` being a hexadecimal representation of a 64 bit integer.
+  * OpenXLSX by default assumes that worksheet relationship IDs are sequential and stored in the form ```id="rId##"``` where ```##``` is the sequence number, and when a new component is added to the workbook, a new relationship ID is determined by taking the highest existing value within the workbook, and adding +1 to it. During investigation of https://codeberg.org/lars_uffmann/OpenXLSX/issues/254 a workbook was found to use (seemingly) random 64 bit integers, stored in the form ```r:id="Rxx"```, with ```xx``` being a hexadecimal representation of a 64 bit integer.
     * ```OpenXLSX::UseRandomIDs()``` must be invoked to switch ID functionality *before* opening such a document
     * the document is then opened normally and new document components will be added with a 64 bit high quality randomizer, which should be reasonably safe to never cause a collision
     * (optional) ```OpenXLSX::UseSequentialIDs()``` can be used to restore default (sequential) relationship ID functionality

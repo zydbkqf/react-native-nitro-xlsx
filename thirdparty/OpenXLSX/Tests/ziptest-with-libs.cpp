@@ -1,10 +1,14 @@
 /*
+ * SPDX-License-Identifier: Apache-2.0
+ * SPDX-FileCopyrightText: Copyright (c) 2018 OpenXLSX, Kenneth Troldal Balslev
+ * SPDX-FileCopyrightText: Copyright 2025 ziptest-with-libs, Lars Uffmann <coding23@uffmann.name>
+ *
  * Program:  ziptest-with-libs
  * Compile instructions: g++ -DUSE_LIBZIP -IOpenXLSX -IOpenXLSX/headers Tests/ziptest-with-libs.cpp OpenXLSX/sources/XLZipArchive.cpp -lzip -o ziptest-with-libs
  * Part of: OpenXLSX
  *
- * OpenXLSX Copyright (c) 2018, Kenneth Troldal Balslev
- * ziptest Copyright 2025 Lars Uffmann <coding23@uffmann.name>
+ * Copyright (c) 2018 OpenXLSX, Kenneth Troldal Balslev
+ * Copyright 2025 ziptest-with-libs, Lars Uffmann <coding23@uffmann.name>
  *
  * --- NOTE: The below license is not applicable to namespace OpenXLSX! ---
  *

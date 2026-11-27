@@ -1,3 +1,50 @@
+/*
+SPDX-License-Identifier: BSD-3-Clause
+SPDX-FileCopyrightText: Copyright (c) 2018, Kenneth Troldal Balslev
+
+   ____                               ____      ___ ____       ____  ____      ___
+  6MMMMb                              `MM(      )M' `MM'      6MMMMb\`MM(      )M'
+ 8P    Y8                              `MM.     d'   MM      6M'    ` `MM.     d'
+6M      Mb __ ____     ____  ___  __    `MM.   d'    MM      MM        `MM.   d'
+MM      MM `M6MMMMb   6MMMMb `MM 6MMb    `MM. d'     MM      YM.        `MM. d'
+MM      MM  MM'  `Mb 6M'  `Mb MMM9 `Mb    `MMd       MM       YMMMMb     `MMd
+MM      MM  MM    MM MM    MM MM'   MM     dMM.      MM           `Mb     dMM.
+MM      MM  MM    MM MMMMMMMM MM    MM    d'`MM.     MM            MM    d'`MM.
+YM      M9  MM    MM MM       MM    MM   d'  `MM.    MM            MM   d'  `MM.
+ 8b    d8   MM.  ,M9 YM    d9 MM    MM  d'    `MM.   MM    / L    ,M9  d'    `MM.
+  YMMMM9    MMYMMM9   YMMMM9 _MM_  _MM_M(_    _)MM_ _MMMMMMM MYMMMM9 _M(_    _)MM_
+            MM
+            MM
+           _MM_
+
+  Copyright (c) 2018, Kenneth Troldal Balslev
+
+  All rights reserved.
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+  - Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+  - Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+  - Neither the name of the author nor the
+    names of any contributors may be used to endorse or promote products
+    derived from this software without specific prior written permission.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+  WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+  DISCLAIMED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY
+  DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+  LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+  ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+ */
+
 //
 // Created by Kenneth Balslev on 27/08/2021.
 //
@@ -16,7 +63,7 @@ TEST_CASE("XLRow Tests", "[XLRow]")
     SECTION("XLRow")
     {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto row_3 = wks.row(3);
@@ -73,7 +120,7 @@ TEST_CASE("XLRowData Tests", "[XLRowData]")
 
     SECTION("XLRowData (vector<int>)") {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto val1 = std::vector<int> {1, 2, 3, 4, 5};
@@ -99,7 +146,7 @@ TEST_CASE("XLRowData Tests", "[XLRowData]")
 
     SECTION("XLRowData (vector<double>)") {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto val1 = std::vector<double> {1.1, 2.2, 3.3, 4.4, 5.5};
@@ -125,7 +172,7 @@ TEST_CASE("XLRowData Tests", "[XLRowData]")
 
     SECTION("XLRowData (vector<bool>)") {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto val1 = std::vector<bool> {true, false, true, false, true};
@@ -153,7 +200,7 @@ TEST_CASE("XLRowData Tests", "[XLRowData]")
 
     SECTION("XLRowData (vector<std::string>)") {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto val1 = std::vector<std::string> {"This", "is", "a", "test."};
@@ -179,7 +226,7 @@ TEST_CASE("XLRowData Tests", "[XLRowData]")
 
     SECTION("XLRowData (vector<XLCellValue>)") {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto val1 = std::vector<XLCellValue> {1, 2, 3, 4, 5};
@@ -205,7 +252,7 @@ TEST_CASE("XLRowData Tests", "[XLRowData]")
 
     SECTION("XLRowData (list<int>)") {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto val1 = std::list<int> {1, 2, 3, 4, 5};
@@ -231,7 +278,7 @@ TEST_CASE("XLRowData Tests", "[XLRowData]")
 
     SECTION("XLRowData (list<bool>)") {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto val1 = std::list<bool> {true, false, true, false, true};
@@ -259,7 +306,7 @@ TEST_CASE("XLRowData Tests", "[XLRowData]")
 
     SECTION("XLRowData (list<double>)") {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto val1 = std::list<double> {1.1, 2.2, 3.3, 4.4, 5.5};
@@ -285,7 +332,7 @@ TEST_CASE("XLRowData Tests", "[XLRowData]")
 
     SECTION("XLRowData (list<std::string>)") {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto val1 = std::list<std::string> {"This", "is", "a", "test."};
@@ -311,7 +358,7 @@ TEST_CASE("XLRowData Tests", "[XLRowData]")
 
     SECTION("XLRowData (list<XLCellValue>)") {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto val1 = std::list<XLCellValue> {1, 2, 3, 4, 5};
@@ -337,7 +384,7 @@ TEST_CASE("XLRowData Tests", "[XLRowData]")
 
     SECTION("XLRowData (deque<int>)") {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto val1 = std::deque<int> {1, 2, 3, 4, 5};
@@ -363,7 +410,7 @@ TEST_CASE("XLRowData Tests", "[XLRowData]")
 
     SECTION("XLRowData (deque<bool>)") {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto val1 = std::deque<bool> {true, false, true, false, true};
@@ -391,7 +438,7 @@ TEST_CASE("XLRowData Tests", "[XLRowData]")
 
     SECTION("XLRowData (deque<double>)") {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto val1 = std::deque<double> {1.1, 2.2, 3.3, 4.4, 5.5};
@@ -417,7 +464,7 @@ TEST_CASE("XLRowData Tests", "[XLRowData]")
 
     SECTION("XLRowData (deque<std::string>)") {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto val1 = std::deque<std::string> {"This", "is", "a", "test."};
@@ -443,7 +490,7 @@ TEST_CASE("XLRowData Tests", "[XLRowData]")
 
     SECTION("XLRowData (deque<XLCellValue>)") {
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto val1 = std::deque<XLCellValue> {1, 2, 3, 4, 5};
@@ -473,7 +520,7 @@ TEST_CASE("XLRowDataRange Tests", "[XLRowDataRange]")
     SECTION("XLRowDataRange") {
 
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto row = wks.row(1);
@@ -536,7 +583,7 @@ TEST_CASE("XLRowDataRange Tests", "[XLRowDataRange]")
     SECTION("XLRowDataIterator") {
 
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto row = wks.row(1);
@@ -574,7 +621,7 @@ TEST_CASE("XLRowIterator Tests", "[XLRowDataRange]")
     SECTION("XLRowIterator") {
 
         XLDocument doc;
-        doc.create("./testXLRow.xlsx");
+        doc.create("./testXLRow.xlsx", XLForceOverwrite);
         auto wks = doc.workbook().worksheet("Sheet1");
 
         auto range = wks.rows(1,3);

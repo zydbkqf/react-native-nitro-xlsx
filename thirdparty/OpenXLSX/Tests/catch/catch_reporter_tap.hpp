@@ -1,4 +1,6 @@
 /*
+ *  SPDX-License-Identifier: BSL-1.0
+ *  SPDX-FileCopyrightText: Copyright 2015 Martin Moene. All rights reserved.
  *  Created by Colton Wolkins on 2015-08-15.
  *  Copyright 2015 Martin Moene. All rights reserved.
  *

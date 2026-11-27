@@ -1,4 +1,6 @@
 /*
+SPDX-License-Identifier: BSD-3-Clause
+SPDX-FileCopyrightText: Copyright (c) 2018, Kenneth Troldal Balslev
 
    ____                               ____      ___ ____       ____  ____      ___
   6MMMMb                              `MM(      )M' `MM'      6MMMMb\`MM(      )M'
@@ -105,6 +107,7 @@ namespace OpenXLSX
     class XLNumberFormats;
     class XLFont;
     class XLFonts;
+    class XLDataBarColor;
     class XLFill;
     class XLFills;
     class XLLine;
@@ -490,6 +493,12 @@ namespace OpenXLSX
         size_t fontSize() const;
 
         /**
+         * @brief Get the control object for the font color (to access detailed properties)
+         * @return an XLDataBarColor object that can be used to access and modify color properties
+         */
+        XLDataBarColor fontDataBarColor();
+
+        /**
          * @brief Get the font color
          * @return The font color
          */
@@ -756,6 +765,20 @@ namespace OpenXLSX
         bool setAutomatic(bool set = true);
         bool setIndexed  (uint32_t newIndex);
         bool setTheme    (uint32_t newTheme);
+
+        /**
+         * @brief get the underlying raw XML of the object
+         * @return string with raw XML of the color node - empty string for empty object
+         */
+        std::string rawXml() const;
+
+        /**
+         * @brief set the underlying raw XML of the object
+         * @param xml the raw XML that shall be assigned to the node - minimum valid is
+         * @return true for success, false for failure - using on an empty node == failure
+         * @warning Using this function with bad XML can break your document. Use with extreme care!
+         */
+        bool setRawXml(std::string xml);
 
         /**
          * @brief Return a string summary of the color properties

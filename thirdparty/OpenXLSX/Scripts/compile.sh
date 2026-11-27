@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-License-Identifier: CC0-1.0
+
 if [ ! -e "$1" ]; then
     echo "must pass at least one input file as parameter!"
     exit 1

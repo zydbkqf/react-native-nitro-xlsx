@@ -1,4 +1,6 @@
 /*
+SPDX-License-Identifier: BSD-3-Clause
+SPDX-FileCopyrightText: Copyright (c) 2018, Kenneth Troldal Balslev
 
    ____                               ____      ___ ____       ____  ____      ___
   6MMMMb                              `MM(      )M' `MM'      6MMMMb\`MM(      )M'
@@ -203,6 +205,20 @@ XLCellIterator XLCellRange::end() const { return XLCellIterator(*this, XLIterato
  * @pre
  * @post
  */
+XLCellReverseIterator XLCellRange::rbegin() const { return XLCellReverseIterator(*this, XLIteratorLocation::Begin, &m_columnStyles); }
+
+/**
+ * @details
+ * @pre
+ * @post
+ */
+XLCellReverseIterator XLCellRange::rend() const { return XLCellReverseIterator(*this, XLIteratorLocation::End, &m_columnStyles); }
+
+/**
+ * @details
+ * @pre
+ * @post
+ */
 void XLCellRange::clear()
 {
     for (auto& cell : *this) cell.value().clear();
@@ -218,4 +234,55 @@ bool XLCellRange::setFormat(size_t cellFormatIndex)
         if (!it->setCellFormat(cellFormatIndex))    // attempt to set cell format
             return false;                               // fail if any setCellFormat failed
     return true; // success if loop finished nominally
+}
+
+/**
+ * @details Iterate over the full range and erase each existing cell, also erase rows that wind up empty
+ */
+uint64_t XLCellRange::eraseRange()
+{
+    uint64_t eraseCount = 0;
+
+    uint32_t currentRow = m_topLeft.row();
+    uint16_t startCol   = m_topLeft.column();
+    uint32_t endRow     = m_bottomRight.row() + 1;      // one past the end row
+    uint16_t endCol     = m_bottomRight.column() + 1;   // one past the end column
+
+    // ===== Find first non-empty row in range
+    XMLNode rowNode;
+    while (currentRow < endRow && (rowNode = findRowNode(*m_dataNode, currentRow)).empty()) ++currentRow;
+
+    // ===== Iterate over rows in range
+    while (currentRow < endRow) {
+        // ===== Find first non-empty cell in row that is also in range [startCol;endCol[
+        uint16_t currentCol = startCol;
+        XMLNode colNode;
+        while (currentCol < endCol && (colNode = findCellNode( rowNode, currentCol)).empty()) ++currentCol;
+
+        // ===== Iterate over cells in row that are also in range [startCol;endCol[
+        while( currentCol < endCol ) {
+            XMLNode nextCol = colNode.next_sibling_of_type(pugi::node_element);     // store next (column) node if any for use after deletion of colNode
+            rowNode.remove_child(colNode);                                          // delete colNode
+            ++eraseCount;                                                           // update eraseCount
+            colNode = nextCol;                                                      // advance colNode to nextCol
+
+            if (not colNode.empty())        // if a new colNode is found
+                currentCol = XLCellReference(colNode.attribute("r").value()).column();      // update currentCol
+            else                            // else: no more cells were found in row
+                currentCol = endCol;                                                        // nothing more to delete in row -> end loop
+        }
+
+        XMLNode oldRow = rowNode;                                       // store current rowNode for potential deletion
+        rowNode = rowNode.next_sibling_of_type(pugi::node_element);     // advance rowNode
+
+        // ===== Evaluate a potentially empty row node
+        if (oldRow.first_child_of_type(pugi::node_element).empty())     // if oldRow has become empty & can be deleted
+            m_dataNode->remove_child(oldRow);                               // remove oldRow
+
+        if (not rowNode.empty())        // if a new rowNode is found
+            currentRow = rowNode.attribute("r").as_ullong();    // update currentRow
+        else                            // else: no more rows were found
+            currentRow = endRow;            // nothing more to delete -> end loop
+    }
+    return eraseCount;
 }

@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-License-Identifier: CC0-1.0
+
 INSTALL_MANIFEST=install_manifest.txt
 
 if [ "$1" = "doit" ]; then

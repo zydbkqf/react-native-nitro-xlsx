@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: CC0-1.0
 
 if [ -z $1 ]; then
 	echo "need to provide a command line parameter"

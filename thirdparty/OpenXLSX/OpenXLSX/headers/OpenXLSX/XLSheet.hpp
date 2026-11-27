@@ -1,4 +1,6 @@
 /*
+SPDX-License-Identifier: BSD-3-Clause
+SPDX-FileCopyrightText: Copyright (c) 2018, Kenneth Troldal Balslev
 
    ____                               ____      ___ ____       ____  ____      ___
   6MMMMb                              `MM(      )M' `MM'      6MMMMb\`MM(      )M'
@@ -413,6 +415,100 @@ namespace OpenXLSX
         }
 
     private:   // ---------- Private Member Variables ---------- //
+    };
+
+
+    // ================================================================================
+    // XLSheetFormatProperties Class
+    // ================================================================================
+
+    /**
+     * @brief An encapsulation of a sheetFormatPr item
+     */
+    class OPENXLSX_EXPORT XLSheetFormatProperties {
+    public:
+        /**
+         * @brief
+         */
+        XLSheetFormatProperties();
+
+        /**
+         * @brief Constructor. New items should only be created through an XLWorksheet object.
+         * @param node An XMLNode object with the <sheetFormatPr> item. If no input is provided, a null node is used.
+         */
+        explicit XLSheetFormatProperties(const XMLNode& node);
+
+        /**
+         * @brief Copy Constructor.
+         * @param other Object to be copied.
+         */
+        XLSheetFormatProperties(const XLSheetFormatProperties& other);
+
+        /**
+         * @brief Move Constructor.
+         * @param other Object to be moved.
+         */
+        XLSheetFormatProperties(XLSheetFormatProperties&& other) noexcept;
+
+        /**
+         * @brief
+         */
+        ~XLSheetFormatProperties();
+
+        /**
+         * @brief Copy assignment operator.
+         * @param other Right hand side of assignment operation.
+         * @return A reference to the lhs object.
+         */
+        XLSheetFormatProperties& operator=(const XLSheetFormatProperties& other);
+
+        /**
+         * @brief Move assignment operator.
+         * @param other Right hand side of assignment operation.
+         * @return A reference to lhs object.
+         */
+        XLSheetFormatProperties& operator=(XLSheetFormatProperties&& other) noexcept;
+
+        /**
+         * @brief Test if this is an empty node
+         * @return true if underlying XMLNode is empty
+         */
+        bool empty() const;
+
+        /**
+         * @brief Attribute getter functions
+         */
+        uint16_t baseColWidth() const;
+        double   defaultColWidth() const;
+        double   defaultRowHeight() const;
+        bool     customHeight() const;
+        bool     zeroHeight() const;
+        bool     thickTop() const;
+        bool     thickBottom() const;
+        uint8_t  outlineLevelRow() const;
+        uint8_t  outlineLevelCol() const;
+
+        /**
+         * @brief Attribute setter functions
+         */
+        bool setBaseColWidth(uint16_t baseColWidth = 8);
+        bool setDefaultColWidth(double defaultColWidth);
+        bool setDefaultRowHeight(double defaultRowHeight);
+        bool setCustomHeight(bool set = true);
+        bool setZeroHeight(bool set = true);
+        bool setThickTop(bool set = true);
+        bool setThickBottom(bool set = true);
+        bool setOutlineLevelRow(uint8_t outlineLevelRow);
+        bool setOutlineLevelCol(uint8_t outlineLevelCol);
+
+        /**
+         * @brief Return a string summary of the sheetFormatPr properties
+         * @return string with info about the sheetFormatPr object
+         */
+        std::string summary() const;
+
+    private:                                    // ---------- Private Member Variables ---------- //
+        std::unique_ptr<XMLNode> m_sheetFormatPrNode;  /**< An XMLNode object with the sheet format properties item */
     };
 
 
@@ -995,6 +1091,13 @@ namespace OpenXLSX
         void setDimension(std::string dimension);
 
         /**
+         * @brief get the worksheet format properties stored under sheetFormatPr
+         * @param createIfMissing when true, if sheetFormatPr object is missing, create it; otherwise (XLDoNotCreate) return an empty object
+         * @return XLSheetFormatProperties class
+         */
+        XLSheetFormatProperties sheetFormatProperties(bool createIfMissing = XLCreateIfMissing);
+
+        /**
          * @brief Get a range for the area currently in use (i.e. from cell A1 to the last cell being in use).
          * @return An XLCellRange object with the entire range.
          */
@@ -1057,14 +1160,14 @@ namespace OpenXLSX
          * @param columnNumber The number of the column to retrieve.
          * @return A reference to the XLColumn object.
          */
-        XLColumn column(uint16_t columnNumber) const;
+        XLColumn column(uint16_t columnNumber);
 
         /**
          * @brief Get the column with the given column reference
          * @param columnRef The letters referencing the given column
          * @return A reference to the XLColumn object.
          */
-        XLColumn column(std::string const& columnRef) const;
+        XLColumn column(std::string const& columnRef);
 
         /**
          * @brief Get an XLCellReference to the last (bottom right) cell in the worksheet.
@@ -1137,8 +1240,8 @@ namespace OpenXLSX
          * @param column The column letter(s) or index (1-based)
          * @returns The index of the applicable format style
          */
-        XLStyleIndex getColumnFormat(uint16_t column) const;
-        XLStyleIndex getColumnFormat(const std::string& column) const;
+        XLStyleIndex getColumnFormat(uint16_t column);
+        XLStyleIndex getColumnFormat(const std::string& column);
 
         /**
          * @brief set the column style as a reference to the array index of xl/styles.xml:<styleSheet>:<cellXfs>

@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: CC0-1.0
 
 # assemble all arguments with individual quote pairs to echo correctly with string preservation
 ARGS=

@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-License-Identifier: CC0-1.0
+
 echo "rm Demo01.xlsx 2>/dev/null"
 rm Demo01.xlsx 2>/dev/null
 echo "rm Demo01A.xlsx 2>/dev/null"

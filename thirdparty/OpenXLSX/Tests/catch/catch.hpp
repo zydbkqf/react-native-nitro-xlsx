@@ -1,4 +1,6 @@
 /*
+ *  SPDX-License-Identifier: BSL-1.0
+ *  SPDX-FileCopyrightText: Copyright (c) 2020 Two Blue Cubes Ltd. All rights reserved.
  *  Catch v2.13.0
  *  Generated: 2020-07-12 20:07:49.015950
  *  ----------------------------------------------------------

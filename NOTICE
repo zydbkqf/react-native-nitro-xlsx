@@ -3,8 +3,8 @@ This software uses third-party open source components listed below, with full li
 
 ================================================================================
 1. OpenXLSX
-Repository: https://github.com/troldal/OpenXLSX
-Version: 0.5.1
+Repository: https://codeberg.org/lars_uffmann/OpenXLSX
+Version: 0.5.2
 License: BSD 3-Clause License (SPDX: BSD-3-Clause)
 Copyright (c) 2020 Kenneth Troldal Balslev
 

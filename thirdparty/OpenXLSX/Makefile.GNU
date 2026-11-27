@@ -1,70 +1,97 @@
 # GNU Makefile for OpenXLSX modules & demos
-# Version: 2025-08-26 15:15 CEST
-# $(error 2025-08-16 15:30 CEST: With recent changes to the project configuration, the GNU Makefile is currently non-functional)
+# Version: 2026-07-22 19:45 CEST
+# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-FileCopyrightText: Copyright (c) 2025, Lars Uffmann <coding23@uffmann.name>
+#
 
-$(info 2025-08-26 Temporary override of options (only supported configuration is with libpugixml and libzip preinstalled on the build system))
+$(info 2026-07-22 Default settings for options (only supported configuration is with libpugixml and libzip preinstalled on the build system))
 $(info ___________It remains TBD whether it will be possible (or is even desired) to pull in dependencies from the GNU Makefile)
-OPENXLSX_ENABLE_LIBPUGIXML=ON
-OPENXLSX_ENABLE_LIBZIP=ON
-OPENXLSX_ENABLE_LIBBOOST_NOWIDE=ON
-OPENXLSX_SHARED_LIBRARY=OFF
-$(info OPENXLSX_ENABLE_LIBPUGIXML         $(OPENXLSX_ENABLE_LIBPUGIXML))
-$(info OPENXLSX_ENABLE_LIBZIP             $(OPENXLSX_ENABLE_LIBZIP))
-$(info OPENXLSX_ENABLE_LIBBOOST_NOWIDE    $(OPENXLSX_ENABLE_LIBBOOST_NOWIDE))
-$(info OPENXLSX_SHARED_LIBRARY            $(OPENXLSX_SHARED_LIBRARY))
+$(info OPENXLSX_ENABLE_LIBPUGIXML         ON)
+$(info OPENXLSX_ENABLE_LIBZIP             ON)
+$(info OPENXLSX_ENABLE_LIBBOOST_NOWIDE    ON)
+$(info OPENXLSX_FORCE_NOWIDE              OFF)
+$(info BUILD_SHARED_LIBS                  OFF)
+
+OPENXLSX_ENABLE_LIBPUGIXML?=ON
+OPENXLSX_ENABLE_LIBZIP?=ON
+OPENXLSX_ENABLE_LIBBOOST_NOWIDE?=ON
+OPENXLSX_FORCE_NOWIDE?=OFF
+BUILD_SHARED_LIBS?=OFF
+
+## BEGIN tools for text substitution ##
+#  call tools like so:
+#    VAR = MixedCaseText
+#    LOWER_VAR = $(call lc,$(VAR))
+#
+# lc: create all lowercase variable:
+lc = $(subst A,a,$(subst B,b,$(subst C,c,$(subst D,d,$(subst E,e,$(subst F,f,$(subst G,g,$(subst H,h,$(subst I,i,$(subst J,j,$(subst K,k,$(subst L,l,$(subst M,m,$(subst N,n,$(subst O,o,$(subst P,p,$(subst Q,q,$(subst R,r,$(subst S,s,$(subst T,t,$(subst U,u,$(subst V,v,$(subst W,w,$(subst X,x,$(subst Y,y,$(subst Z,z,$1))))))))))))))))))))))))))
+#
+# uc: create all uppercase variable:
+uc = $(subst a,A,$(subst b,B,$(subst c,C,$(subst d,D,$(subst e,E,$(subst f,F,$(subst g,G,$(subst h,H,$(subst i,I,$(subst j,J,$(subst k,K,$(subst l,L,$(subst m,M,$(subst n,N,$(subst o,O,$(subst p,P,$(subst q,Q,$(subst r,R,$(subst s,S,$(subst t,T,$(subst u,U,$(subst v,V,$(subst w,W,$(subst x,X,$(subst y,Y,$(subst z,Z,$1))))))))))))))))))))))))))
+#
+## END tools for text substitution   ##
 
 # Makefile option OPENXLSX_ENABLE_LIBPUGIXML: Scripts/make-gnu.sh OPENXLSX_ENABLE_LIBPUGIXML=ON
-ifeq ("$(OPENXLSX_ENABLE_LIBPUGIXML)", "ON")
+ifeq ("$(call lc,$(OPENXLSX_ENABLE_LIBPUGIXML))", "on")
 	# use libpugixml
 	USE_LIBPUGIXML=yes
-else
+else ifeq ("$(call lc,$(OPENXLSX_ENABLE_LIBPUGIXML))", "off")
+        $(error Makefile.GNU: pugixml sources are no longer shipped with OpenXLSX, OPENXLSX_ENABLE_LIBPUGIXML=OFF is not supported)
 	# use pugixml in header-only version shipped with OpenXLSX
-	OPENXLSX_ENABLE_LIBPUGIXML=OFF
 	USE_LIBPUGIXML=no
+else
+        $(error Makefile.GNU: invalid setting "$(OPENXLSX_ENABLE_LIBPUGIXML)" for OPENXLSX_ENABLE_LIBPUGIXML)
 endif
 
 # Makefile option OPENXLSX_ENABLE_LIBZIP: Scripts/make-gnu.sh OPENXLSX_ENABLE_LIBZIP=ON (default)
-ifeq ("$(OPENXLSX_ENABLE_LIBZIP)", "OFF")
-	# use zippy
-	USE_LIBZIP=no
-else
+ifeq ("$(call lc,$(OPENXLSX_ENABLE_LIBZIP))", "on")
 	# use libzip
 	OPENXLSX_ENABLE_LIBZIP=ON
 	USE_LIBZIP=yes
+else ifeq ("$(call lc,$(OPENXLSX_ENABLE_LIBZIP))", "off")
+        $(error Makefile.GNU: zippy sources are no longer shipped with OpenXLSX, OPENXLSX_ENABLE_LIBZIP=OFF is not supported)
+	# use zippy
+	USE_LIBZIP=no
+else
+        $(error Makefile.GNU: invalid setting "$(OPENXLSX_ENABLE_LIBZIP)" for OPENXLSX_ENABLE_LIBZIP)
 endif
 
 # Makefile option OPENXLSX_FORCE_NOWIDE: Scripts/make-gnu.sh OPENXLSX_FORCE_NOWIDE=ON
-ifeq ("$(OPENXLSX_FORCE_NOWIDE)", "ON")
+ifeq ("$(call lc,$(OPENXLSX_FORCE_NOWIDE))", "on")
 	USE_NOWIDE_DEFAULT=yes
-else
-        OPENXLSX_FORCE_NOWIDE=OFF
+else ifeq ("$(call lc,$(OPENXLSX_FORCE_NOWIDE))", "off")
 	USE_NOWIDE_DEFAULT=no
+else
+        $(error Makefile.GNU: invalid setting "$(OPENXLSX_FORCE_NOWIDE)" for OPENXLSX_FORCE_NOWIDE)
 endif
 
 # Makefile option OPENXLSX_ENABLE_LIBBOOST_NOWIDE: Scripts/make-gnu.sh OPENXLSX_ENABLE_LIBBOOST_NOWIDE=ON
-ifeq ("$(OPENXLSX_ENABLE_LIBBOOST_NOWIDE)", "ON")
-	# use libpugixml
+ifeq ("$(call lc,$(OPENXLSX_ENABLE_LIBBOOST_NOWIDE))", "on")
+	# use libboost nowide
 	USE_LIBBOOST_NOWIDE=yes
-else
-	# use pugixml in header-only version shipped with OpenXLSX
-	OPENXLSX_ENABLE_LIBBOOST_NOWIDE=OFF
+else ifeq ("$(call lc,$(OPENXLSX_ENABLE_LIBBOOST_NOWIDE))", "off")
+        $(error Makefile.GNU: nowide sources are no longer shipped with OpenXLSX, OPENXLSX_ENABLE_LIBBOOST_NOWIDE=OFF is not supported)
+	# use nowide in header-only version shipped with OpenXLSX
 	USE_LIBBOOST_NOWIDE=no
+else
+        $(error Makefile.GNU: invalid setting "$(OPENXLSX_ENABLE_LIBBOOST_NOWIDE)" for OPENXLSX_ENABLE_LIBBOOST_NOWIDE)
 endif
 
-# Makefile option OPENXLSX_SHARED_LIBRARY: Scripts/make-gnu.sh OPENXLSX_SHARED_LIBRARY=ON
-ifeq ("$(OPENXLSX_SHARED_LIBRARY)", "ON")
-	# NOTE: Currently unsupported in GNU Makefile:
+# Makefile option BUILD_SHARED_LIBS: Scripts/make-gnu.sh BUILD_SHARED_LIBS=ON
+ifeq ("$(call lc,$(BUILD_SHARED_LIBS))", "on")
+        $(error Makefile.GNU: shared library build is currently not supported in GNU Makefile - please use cmake)
 	# build shared library
 	USE_SHARED_LIBRARY=yes
-else
+else ifeq ("$(call lc,$(BUILD_SHARED_LIBS))", "off")
 	# build static library (default & only supported option in GNU Makefile)
-	OPENXLSX_SHARED_LIBRARY=OFF
 	USE_SHARED_LIBRARY=no
+else
+        $(error Makefile.GNU: invalid setting "$(BUILD_SHARED_LIBS)" for BUILD_SHARED_LIBS)
 endif
 
 # version tags
 OPENXLSX_MAJOR_VERSION=0
-OPENXLSX_MINOR_VERSION=4
+OPENXLSX_MINOR_VERSION=5
 OPENXLSX_MICRO_VERSION=2
 
 # NOTE: lib and library are available as aliases for OpenXLSX, to build the static library file
@@ -133,6 +160,7 @@ endif
 OPENXLSX_DIR=OpenXLSX
 SRC_DIR=sources
 INCLUDE_DIR=headers
+GNU_MAKE_CRUTCH_DIR=gnu-make-crutch
 OBJ_DIR=obj
 STATIC_LIBRARY=libOpenXLSX.a
 
@@ -142,17 +170,7 @@ ifeq ("$(Windows)", "yes")
 	USE_NOWIDE=yes
 endif
 
-# SHARED_SUBDIR=shared
-EXTERNAL_SUBDIR=external
-NOWIDE_SUBDIR=$(EXTERNAL_SUBDIR)/nowide
-PUGIXML_SUBDIR=$(EXTERNAL_SUBDIR)/pugixml
-ZIPPY_SUBDIR=$(EXTERNAL_SUBDIR)/zippy
-
 # library / utility objects
-# OBJS_LICENSE=license.o
-# OBJS_SHARED=$(OBJS_LICENSE)
-OBJS_PUGIXML= # used as header-only module OR as system library (if USE_LIBPUGIXML=yes)
-OBJS_ZIPPY=   # header-only module
 OBJS_OPENXLSX=XLCell.o XLCellIterator.o XLCellRange.o XLCellReference.o XLCellValue.o XLColor.o XLColumn.o XLComments.o XLContentTypes.o XLDateTime.o XLDocument.o XLDrawing.o XLFormula.o XLMergeCells.o XLProperties.o XLRelationships.o XLRow.o XLRowData.o XLSharedStrings.o XLSheet.o XLStyles.o XLTables.o XLWorkbook.o XLXmlData.o XLXmlFile.o XLXmlParser.o XLZipArchive.o
 
 # create a version of OBJS_OPENXLSX that already has the correct prefix so that it can be used for linking without further modification
@@ -164,13 +182,10 @@ OBJS_DEMOS=$(BIN_DIR)/$(STATIC_LIBRARY) # use static library for linking demos
 ifeq ("$(USE_LIBPUGIXML)", "yes")
 	LDLIBS_PUGIXML=-lpugixml
 	ENABLE_LIBPUGIXML=-DUSE_LIBPUGIXML
-	INCLUDE_DIR_PUGIXML= # do not identify OpenXLSX-shipped pugixml path
-else
-	INCLUDE_DIR_PUGIXML= -I$(OPENXLSX_DIR)/$(PUGIXML_SUBDIR)
 endif
 ifeq ("$(USE_LIBZIP)", "yes")
-	ENABLE_LIBZIP=-DUSE_LIBZIP
 	LDLIBS_LIBZIP=-lzip
+	ENABLE_LIBZIP=-DUSE_LIBZIP	# activate code for correct zip library wrapper
 endif
 ifeq ("$(USE_NOWIDE)", "yes")
 	ifeq ("$(USE_LIBBOOST_NOWIDE)", "yes")
@@ -181,8 +196,8 @@ ifeq ("$(USE_NOWIDE)", "yes")
 endif
 PROJECT_FLAGS=$(ENABLE_LIBPUGIXML) $(ENABLE_LIBZIP) $(ENABLE_NOWIDE)
 
-# additional include directories for 1) OPENXLSX project headers and 2) external nowide (parent) folder
-ADDITIONAL_INCLUDE_FLAGS=-I$(OPENXLSX_DIR) -I$(OPENXLSX_DIR)/$(EXTERNAL_SUBDIR)
+# additional include directories for OPENXLSX project headers and 2) OpenXLSX-Exports.hpp (the GNU make crutch)
+ADDITIONAL_INCLUDE_FLAGS=-I$(OPENXLSX_DIR) -I$(GNU_MAKE_CRUTCH_DIR)
 
 # application objects
 
@@ -269,17 +284,6 @@ LDFLAGS=$(SANITIZE_FLAGS)
 LDLIBS=$(SANITIZE_LIBS) $(LDLIBS_PUGIXML) $(LDLIBS_LIBZIP)
 # LDLIBS=-lrt -pthread -lboost_program_options $(SANITIZE_LIBS) # example to add libraries if needed
 
-
-## additional tools for text substitution:
-# call tools like so:
-# VAR = MixedCaseText
-# LOWER_VAR = $(call lc,$(VAR))
-#   create all lowercase variable:
-# lc = $(subst A,a,$(subst B,b,$(subst C,c,$(subst D,d,$(subst E,e,$(subst F,f,$(subst G,g,$(subst H,h,$(subst I,i,$(subst J,j,$(subst K,k,$(subst L,l,$(subst M,m,$(subst N,n,$(subst O,o,$(subst P,p,$(subst Q,q,$(subst R,r,$(subst S,s,$(subst T,t,$(subst U,u,$(subst V,v,$(subst W,w,$(subst X,x,$(subst Y,y,$(subst Z,z,$1))))))))))))))))))))))))))
-#   create all uppercase variable:
-uc = $(subst a,A,$(subst b,B,$(subst c,C,$(subst d,D,$(subst e,E,$(subst f,F,$(subst g,G,$(subst h,H,$(subst i,I,$(subst j,J,$(subst k,K,$(subst l,L,$(subst m,M,$(subst n,N,$(subst o,O,$(subst p,P,$(subst q,Q,$(subst r,R,$(subst s,S,$(subst t,T,$(subst u,U,$(subst v,V,$(subst w,W,$(subst x,X,$(subst y,Y,$(subst z,Z,$1))))))))))))))))))))))))))
-
-
 ## gnu make override to define the default make directive, only takes a single target
 .DEFAULT_GOAL := default
 default: $(TARGETS)
@@ -332,26 +336,19 @@ $(BIN_DIR)/%: $$(addprefix $(OBJ_DIR)/,$$(OBJS_$$(call uc,$$*))) $$(OBJS_OPENXLS
 	$(CXX) $(LDFLAGS) $^ $(LDLIBS) $(LDLIBS_$(call uc,$*)) -o $@
 
 # rule for .cpp files in DEMOS_SRC_DIR
-$(OBJ_DIR)/%.o: $(addprefix $(DEMOS_SRC_DIR)/,%.cpp) | $(OBJ_DIR) $(OPENXLSX_DIR)/OpenXLSX-Exports.hpp
-	$(CXX) $(CPPFLAGS) -I$(OPENXLSX_DIR)/$(INCLUDE_DIR) -I$(OPENXLSX_DIR)/$(NOWIDE_SUBDIR) -c $< -o $@
+$(OBJ_DIR)/%.o: $(addprefix $(DEMOS_SRC_DIR)/,%.cpp) | $(OBJ_DIR) $(GNU_MAKE_CRUTCH_DIR)/OpenXLSX-Exports.hpp
+	$(CXX) $(CPPFLAGS) -I$(OPENXLSX_DIR)/$(INCLUDE_DIR) -c $< -o $@
 
 # rule for OpenXLSX .cpp files
-$(OBJ_DIR)/$(OPENXLSX_DIR)/%.o: $(OPENXLSX_DIR)/$(SRC_DIR)/%.cpp | $(OBJ_DIR) $(OBJ_DIR)/$(OPENXLSX_DIR)/ $(OPENXLSX_DIR)/OpenXLSX-Exports.hpp
-	$(CXX) $(CPPFLAGS) -I$(OPENXLSX_DIR)/$(INCLUDE_DIR) -I$(OPENXLSX_DIR)/$(NOWIDE_SUBDIR) $(INCLUDE_DIR_PUGIXML) -I$(OPENXLSX_DIR)/$(ZIPPY_SUBDIR) -c $< -o $@
+$(OBJ_DIR)/$(OPENXLSX_DIR)/%.o: $(OPENXLSX_DIR)/$(SRC_DIR)/%.cpp | $(OBJ_DIR) $(OBJ_DIR)/$(OPENXLSX_DIR)/ $(GNU_MAKE_CRUTCH_DIR)/OpenXLSX-Exports.hpp
+	$(CXX) $(CPPFLAGS) -I$(OPENXLSX_DIR)/$(INCLUDE_DIR) -c $< -o $@
 
-# rule for nowide .cpp files: N/A, as nowide is header-only
-
-# rule for pugixml .cpp files: N/A, as pugixml is used as header only
-$(OBJ_DIR)/$(PUGIXML_SUBDIR)/%.o: $(OPENXLSX_DIR)/$(PUGIXML_SUBDIR)/%.cpp | $(OBJ_DIR) $(OBJ_DIR)/$(PUGIXML_SUBDIR)/
-	$(CXX) $(CPPFLAGS) $(INCLUDE_DIR_PUGIXML) -c $< -o $@
-
-# rule for zippy .cpp files: N/A, as zippy is header only
-
-$(OPENXLSX_DIR)/OpenXLSX-Exports.hpp:
+# rule for GNU make crutch: cp option -no-preserve=mode prevents read-only status of crutch files from being copied
+$(GNU_MAKE_CRUTCH_DIR)/OpenXLSX-Exports.hpp:
 ifeq ("$(USE_SHARED_LIBRARY)", "yes")
-	cp gnu-make-crutch/OpenXLSX-Exports-shared.hpp $@
+	cp --no-preserve=mode $(GNU_MAKE_CRUTCH_DIR)/OpenXLSX-Exports-shared.hpp $(GNU_MAKE_CRUTCH_DIR)/OpenXLSX-Exports.hpp
 else
-	cp gnu-make-crutch/OpenXLSX-Exports-static.hpp $@
+	cp --no-preserve=mode $(GNU_MAKE_CRUTCH_DIR)/OpenXLSX-Exports-static.hpp $(GNU_MAKE_CRUTCH_DIR)/OpenXLSX-Exports.hpp
 endif
 	
 # # rule for shared .cpp files
@@ -373,12 +370,6 @@ $(OBJ_DIR):
 $(OBJ_DIR)/$(OPENXLSX_DIR)/:
 	mkdir $@
 
-$(OBJ_DIR)/$(PUGIXML_SUBDIR)/:
-	mkdir $@
-
-$(OBJ_DIR)/$(ZIPPY_SUBDIR)/:
-	mkdir $@
-
 # .SECONDARY with no prerequisites causes all targets to be treated
 # as secondary (i.e., no target is removed because it is considered
 # intermediate).
@@ -392,16 +383,14 @@ clean: cleanObjects cleanTargets cleanCrutch
 cleanObjects:
 	rm -f $(addprefix $(OBJ_DIR)/,$(OBJS_DEMO0) $(OBJS_DEMO1) $(OBJS_DEMO2) $(OBJS_DEMO3) $(OBJS_DEMO4) $(OBJS_DEMO5) $(OBJS_DEMO6) $(OBJS_DEMO7) $(OBJS_DEMO8) $(OBJS_DEMO9) $(OBJS_DEMO10)) \
 	      $(BIN_DIR)/$(STATIC_LIBRARY) \
-	      $(OBJS_OPENXLSX_PREFIXED) \
-	      $(addprefix $(OBJ_DIR)/$(PUGIXML_SUBDIR)/,$(OBJS_PUGIXML)) \
-	      $(addprefix $(OBJ_DIR)/$(ZIPPY_SUBDIR)/,$(OBJS_ZIPPY))
+	      $(OBJS_OPENXLSX_PREFIXED)
 # 	      $(addprefix $(OBJ_DIR)/$(SHARED_SUBDIR)/,$(OBJS_SHARED))
 
 cleanTargets:
 	rm -f $(addprefix $(BIN_DIR)/,Demo0) $(addprefix $(BIN_DIR)/,$(TARGETS)) $(addprefix $(BIN_DIR)/,$(ADDITIONAL_TARGETS))
 
 cleanCrutch:
-	rm $(OPENXLSX_DIR)/OpenXLSX-Exports.hpp 2>/dev/null
+	rm $(GNU_MAKE_CRUTCH_DIR)/OpenXLSX-Exports.hpp 2>/dev/null
 
 
 # have a look at the established configuration
@@ -415,13 +404,13 @@ echo:
 	@echo "  OPENXLSX_ENABLE_LIBZIP:          $(OPENXLSX_ENABLE_LIBZIP)"
 	@echo "  OPENXLSX_FORCE_NOWIDE:           $(OPENXLSX_FORCE_NOWIDE)"
 	@echo "  OPENXLSX_ENABLE_LIBBOOST_NOWIDE: $(OPENXLSX_ENABLE_LIBBOOST_NOWIDE)"
-	@echo "  OPENXLSX_SHARED_LIBRARY:         $(OPENXLSX_SHARED_LIBRARY)"
+	@echo "  BUILD_SHARED_LIBS:               $(BUILD_SHARED_LIBS)"
 	@echo "Resulting Makefile flags:"
 	@echo "  USE_LIBPUGIXML:      $(USE_LIBPUGIXML)"
 	@echo "  USE_LIBZIP:          $(USE_LIBZIP)"
 	@echo "  USE_NOWIDE_DEFAULT:  $(USE_NOWIDE_DEFAULT)"
 	@echo "  USE_LIBBOOST_NOWIDE: $(USE_LIBBOOST_NOWIDE)"
-	@echo "  USE_SHARED_LIBRARY:  $(USE_SHARED_LIBRARY) (currently unsupported, GNU Makefile will always build static library)"
+	@echo "  USE_SHARED_LIBRARY:  $(USE_SHARED_LIBRARY) (currently unsupported)"
 	@echo
 	@echo "TARGETS: $(TARGETS)"
 	@echo "ADDITIONAL_TARGETS: $(ADDITIONAL_TARGETS)"
@@ -459,6 +448,7 @@ echo:
 	@echo "OPENXLSX_DIR: $(OPENXLSX_DIR)"
 	@echo "SRC_DIR: $(SRC_DIR)"
 	@echo "INCLUDE_DIR: $(INCLUDE_DIR)"
+	@echo "GNU_MAKE_CRUTCH_DIR: $(GNU_MAKE_CRUTCH_DIR)"
 	@echo "OBJ_DIR: $(OBJ_DIR)"
 	@echo "STATIC_LIBRARY: $(STATIC_LIBRARY)"
 	@echo
@@ -466,15 +456,6 @@ echo:
 	@echo "ENABLE_LIBZIP: $(ENABLE_LIBZIP)"
 	@echo "ENABLE_NOWIDE: $(ENABLE_NOWIDE)"
 	@echo
-# 	@echo "SHARED_SUBDIR: $(SHARED_SUBDIR)"
-	@echo "EXTERNAL_SUBDIR: $(EXTERNAL_SUBDIR)"
-	@echo "PUGIXML_SUBDIR: $(PUGIXML_SUBDIR)"
-	@echo "ZIPPY_SUBDIR: $(ZIPPY_SUBDIR)"
-	@echo
-# 	@echo "OBJS_LICENSE: $(OBJS_LICENSE)"
-# 	@echo "OBJS_SHARED: $(OBJS_SHARED)"
-	@echo "OBJS_PUGIXML: $(OBJS_PUGIXML)"
-	@echo "OBJS_ZIPPY: $(OBJS_ZIPPY)"
 	@echo "OBJS_OPENXLSX: $(OBJS_OPENXLSX)"
 	@echo "OBJS_OPENXLSX_PREFIXED: $(OBJS_OPENXLSX_PREFIXED)"
 	@echo "OBJS_DEMOS: $(OBJS_DEMOS)"
@@ -521,8 +502,6 @@ echo:
 	@echo "DISABLED_WARNING_FLAGS: $(DISABLED_WARNING_FLAGS)"
 	@echo "GENERIC_FLAGS: $(GENERIC_FLAGS)"
 	@echo "CPPFLAGS: $(CPPFLAGS)"
-	@echo
-	@echo "INCLUDE_DIR_PUGIXML: $(INCLUDE_DIR_PUGIXML)"
 	@echo
 	@echo "LDFLAGS: $(LDFLAGS)"
 	@echo "LDLIBS: $(LDLIBS)"

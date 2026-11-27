@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: CC0-1.0
 
 SCRIPT_PATH=`dirname "$0"`
 # echo "SCRIPT_PATH is $SCRIPT_PATH"

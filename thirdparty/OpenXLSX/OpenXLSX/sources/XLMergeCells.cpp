@@ -1,4 +1,6 @@
 /*
+SPDX-License-Identifier: BSD-3-Clause
+SPDX-FileCopyrightText: Copyright (c) 2018, Kenneth Troldal Balslev
 
    ____                               ____      ___ ____       ____  ____      ___
   6MMMMb                              `MM(      )M' `MM'      6MMMMb\`MM(      )M'
@@ -59,17 +61,25 @@ using namespace OpenXLSX;
 /**
  * @details Constructs an uninitialized XLMergeCells object
  */
-XLMergeCells::XLMergeCells() = default;
+XLMergeCells::XLMergeCells()
+ : m_rootNode(std::make_unique<XMLNode>()),
+   m_nodeOrder{},
+   m_mergeCellsNode(),  // std::unique_ptr initializes to nullptr
+   m_referenceCache{},
+   m_sharedStrings(XLSharedStringsDefaulted)
+{}
 
 /**
  * @details Constructs a new XLMergeCells object. Invoked by XLWorksheet::mergeCells / ::unmergeCells
  * @note Unfortunately, there is no easy way to persist the reference cache, this could be optimized - however, references access shouldn't
  *       be much of a performance issue
  */
-XLMergeCells::XLMergeCells(const XMLNode& rootNode, std::vector< std::string_view > const & nodeOrder)
+XLMergeCells::XLMergeCells(const XMLNode& rootNode, std::vector< std::string_view > const & nodeOrder, const XLSharedStrings& sharedStrings)
  : m_rootNode(std::make_unique<XMLNode>(rootNode)),
    m_nodeOrder(nodeOrder),
-   m_mergeCellsNode() // std::unique_ptr initializes to nullptr
+   m_mergeCellsNode(),  // std::unique_ptr initializes to nullptr
+   m_referenceCache{},
+   m_sharedStrings(sharedStrings)
 {
     if (m_rootNode->empty())
         throw XLInternalError("XLMergeCells constructor: can not construct with an empty XML root node");
@@ -125,23 +135,23 @@ XLMergeCells::~XLMergeCells() = default;
  * @details Copy constructor
  */
 XLMergeCells::XLMergeCells(const XLMergeCells& other)
-{
-    m_rootNode = other.m_rootNode ? std::make_unique<XMLNode>( *other.m_rootNode ) : std::unique_ptr<XMLNode> {};
-    m_nodeOrder = other.m_nodeOrder;
-    m_mergeCellsNode = other.m_mergeCellsNode ? std::make_unique<XMLNode>( *other.m_mergeCellsNode ) : std::unique_ptr<XMLNode> {};
-    m_referenceCache = other.m_referenceCache;
-}
+ : m_rootNode((other.m_rootNode != nullptr) ? std::make_unique<XMLNode>(*other.m_rootNode) : nullptr),
+   m_nodeOrder(other.m_nodeOrder),
+   m_mergeCellsNode((other.m_mergeCellsNode != nullptr) ? std::make_unique<XMLNode>(*other.m_mergeCellsNode) : nullptr),
+   m_referenceCache(other.m_referenceCache),
+   m_sharedStrings(other.m_sharedStrings)
+{}
 
 /**
  * @details Move constructor
  */
 XLMergeCells::XLMergeCells(XLMergeCells&& other)
-{
-    m_rootNode = std::move( other.m_rootNode );
-    m_nodeOrder = std::move( other.m_nodeOrder );
-    m_mergeCellsNode = std::move( other.m_mergeCellsNode );
-    m_referenceCache = std::move( other.m_referenceCache );
-}
+    : m_rootNode(std::move(other.m_rootNode)),
+      m_nodeOrder(std::move(other.m_nodeOrder)),
+      m_mergeCellsNode(std::move(other.m_mergeCellsNode)),
+      m_referenceCache(std::move(other.m_referenceCache)),
+      m_sharedStrings(std::move(other.m_sharedStrings))
+{}
 
 /**
  * @details Copy assignment operator
@@ -164,6 +174,7 @@ XLMergeCells& XLMergeCells::operator=(XLMergeCells&& other)
     m_nodeOrder = std::move( other.m_nodeOrder );
     m_mergeCellsNode = std::move( other.m_mergeCellsNode );
     m_referenceCache = std::move( other.m_referenceCache );
+    m_sharedStrings = std::move( other.m_sharedStrings );
     return *this;
 }
 
@@ -240,7 +251,7 @@ XLMergeIndex XLMergeCells::findMergeByCell(XLCellReference cellRef) const
 /**
  * @details
  */
-size_t XLMergeCells::count() const { return m_referenceCache.size(); }
+XLMergeIndex XLMergeCells::count() const { return static_cast<XLMergeIndex>(m_referenceCache.size()); }
 
 /**
  * @details
@@ -255,6 +266,20 @@ const char* XLMergeCells::merge(XLMergeIndex index) const
 }
 
 /**
+ * @details
+ */
+XLCellRange XLMergeCells::mergeAsRange(XLMergeIndex index) const
+{
+    std::string rangeReference = merge(index);
+    size_t pos = rangeReference.find_first_of(':');
+
+    return XLCellRange(m_rootNode->child("sheetData"),
+                    XLCellReference(rangeReference.substr(0, pos)),
+                    XLCellReference(rangeReference.substr(pos + 1, std::string::npos)),
+                    m_sharedStrings);
+}
+
+/**
  * @details Append a mergeCell by creating a new node in the XML file and adding the string to it. The index to the
  * appended merge is returned
  * Before appending a mergeCell entry with reference, check that reference does not overlap with any existing references
@@ -263,8 +288,8 @@ XLMergeIndex XLMergeCells::appendMerge(const std::string& reference)
 {
     using namespace std::literals::string_literals;
 
-    size_t referenceCacheSize = m_referenceCache.size();
-    if (referenceCacheSize >= XLMaxMergeCells)
+    XLMergeIndex referenceCacheSize = static_cast<XLMergeIndex>(m_referenceCache.size());
+    if ( referenceCacheSize >= XLMaxMergeCells)
         throw XLInputError("XLMergeCells::"s + __func__ + ": exceeded max merge cells count "s + std::to_string(XLMaxMergeCells));
 
     size_t pos = reference.find_first_of(':'); // find split mark between top left and bottom right cell
@@ -306,7 +331,7 @@ XLMergeIndex XLMergeCells::appendMerge(const std::string& reference)
     if (attr.empty()) attr = m_mergeCellsNode->append_attribute("count");
     attr.set_value(m_referenceCache.size());
 
-    return static_cast<XLMergeIndex>(referenceCacheSize);
+    return referenceCacheSize;
 }
 
 /**

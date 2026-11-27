@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Copyright (c) 2019 Cristian Adam
 # MIT License
 # 
 # Copyright (c) 2019 Cristian Adam

@@ -1,4 +1,6 @@
 /*
+SPDX-License-Identifier: BSD-3-Clause
+SPDX-FileCopyrightText: Copyright (c) 2018, Kenneth Troldal Balslev
 
    ____                               ____      ___ ____       ____  ____      ___
   6MMMMb                              `MM(      )M' `MM'      6MMMMb\`MM(      )M'
@@ -183,13 +185,17 @@ XLCell::operator bool() const { return m_cellNode && (not m_cellNode->empty() );
 /**
  * @details This function returns a const reference to the cellReference property.
  */
-XLCellReference XLCell::cellReference() const { return XLCellReference { m_cellNode->attribute("r").value() }; }
+XLCellReference XLCell::cellReference() const {
+    if (empty()) return XLCellReference();    // 2026-07-19 fix issue #410: early exit in case of empty (e.g. default-constructed) XLCell
+    return XLCellReference { m_cellNode->attribute("r").value() };
+}
 
 /**
  * @details This function returns a const reference to the cell reference by the offset from the current one.
  */
 XLCell XLCell::offset(uint16_t rowOffset, uint16_t colOffset) const
 {
+    if (empty()) return XLCell();    // 2026-07-19 fix in line with issue #410: early exit in case of empty (e.g. default-constructed) XLCell
     const XLCellReference offsetRef(cellReference().row() + rowOffset, cellReference().column() + colOffset);
     const auto            rownode  = getRowNode(m_cellNode->parent().parent(), offsetRef.row());
     const auto            cellnode = getCellNode(rownode, offsetRef.column());
@@ -201,6 +207,7 @@ XLCell XLCell::offset(uint16_t rowOffset, uint16_t colOffset) const
  */
 bool XLCell::hasFormula() const
 {
+    if (empty()) return false;                      // 2026-07-19 fix issue #409: early exit in case of empty (e.g. default-constructed) XLCell
     return (not m_cellNode->child("f").empty());    // evaluate child XMLNode as boolean
 }
 
@@ -240,7 +247,17 @@ XLCellAssignable::XLCellAssignable (XLCell const & other) : XLCell(other) {}
 /**
  * @details
  */
-XLCellAssignable::XLCellAssignable (XLCell && other) : XLCell(std::move(other)) {}
+XLCellAssignable::XLCellAssignable (XLCell && other) noexcept : XLCell(std::move(other)) {}
+
+/**
+ * @details
+ */
+XLCellAssignable::XLCellAssignable (XLCellAssignable const & other) : XLCell(other) {}
+
+/**
+ * @details
+ */
+XLCellAssignable::XLCellAssignable (XLCellAssignable && other) noexcept = default;
 
 /**
  * @details

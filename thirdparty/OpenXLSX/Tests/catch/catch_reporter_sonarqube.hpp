@@ -1,4 +1,6 @@
 /*
+ *  SPDX-License-Identifier: BSL-1.0
+ *  SPDX-FileCopyrightText: Copyright Social Point SL. All rights reserved.
  *  Created by Daniel Garcia on 2018-12-04.
  *  Copyright Social Point SL. All rights reserved.
  *

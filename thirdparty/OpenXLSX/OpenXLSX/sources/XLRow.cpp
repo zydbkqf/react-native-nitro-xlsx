@@ -1,4 +1,6 @@
 /*
+SPDX-License-Identifier: BSD-3-Clause
+SPDX-FileCopyrightText: Copyright (c) 2018, Kenneth Troldal Balslev
 
    ____                               ____      ___ ____       ____  ____      ___
   6MMMMb                              `MM(      )M' `MM'      6MMMMb\`MM(      )M'
@@ -492,7 +494,7 @@ namespace OpenXLSX
                     m_currentRow = XLRow(rowNode, m_sharedStrings.get());
             }
             else
-                throw XLInternalError("XLRowIterator::updateCurrentRow: an internal error occured (m_currentRowNumber <= m_hintRowNumber)");
+                throw XLInternalError("XLRowIterator::updateCurrentRow: an internal error occurred (m_currentRowNumber <= m_hintRowNumber)");
         }
 
         if (m_currentRow.empty())   // if row is confirmed missing
@@ -721,7 +723,7 @@ namespace OpenXLSX
                     m_currentRow = XLRow(rowNode, m_sharedStrings.get());
             }
             else
-                throw XLInternalError("XLRowReverseIterator::updateCurrentRow: an internal error occured (m_currentRowNumber >= m_hintRowNumber)");
+                throw XLInternalError("XLRowReverseIterator::updateCurrentRow: an internal error occurred (m_currentRowNumber >= m_hintRowNumber)");
         }
 
         if (m_currentRow.empty())   // if row is confirmed missing

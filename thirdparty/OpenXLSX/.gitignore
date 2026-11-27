@@ -63,12 +63,37 @@
 # exclude everything *in* Examples folder
 /Examples/*
 # re-include specifically what is desired from Examples folder
-!/Examples/cmake
-!/Examples/cmake/*
 !/Examples/CMakeLists.txt
 !/Examples/*.cpp
+
+# include "Examples/cmake" subfolder
+!/Examples/cmake
+# exclude everything *in* "Examples/cmake" subfolder
+/Examples/cmake/*
+# re-include specifically what is desired from "Examples/cmake" subfolder
+!/Examples/cmake/FindLIBZIP.cmake
+
+# include "Examples/external" subfolder
 !/Examples/external
-!/Examples/external/*
+# exclude everything *in* "Examples/external" subfolder
+/Examples/external/*
+# re-include specifically what is desired from "Examples/external" subfolder
+# !/Examples/external/*
+
+# include "Examples/external/CustomZip" sub-subfolder
+!/Examples/external/CustomZip
+# exclude everything *in* "Examples/external/CustomZip" sub-subfolder
+/Examples/external/CustomZip/*
+# re-include specifically what is desired from "Examples/external/CustomZip" sub-subfolder
+!/Examples/external/CustomZip/CustomZip.hpp
+
+# include "Examples/templates" subfolder
+!/Examples/templates
+# exclude everything *in* "Examples/templates" subfolder
+/Examples/templates/*
+# re-include specifically what is desired from "Examples/templates" subfolder
+!/Examples/templates/CMakeLists.txt.examples
+!/Examples/templates/Makefile.examples.in
 
 # include gnu-make-crutch folder
 !/gnu-make-crutch

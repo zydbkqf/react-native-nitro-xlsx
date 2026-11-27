@@ -1,4 +1,6 @@
 /*
+SPDX-License-Identifier: BSD-3-Clause
+SPDX-FileCopyrightText: Copyright (c) 2018, Kenneth Troldal Balslev
 
    ____                               ____      ___ ____       ____  ____      ___
   6MMMMb                              `MM(      )M' `MM'      6MMMMb\`MM(      )M'
@@ -435,6 +437,105 @@ XLSheet::operator XLChartsheet() const { return this->get<XLChartsheet>(); }
  * @details Print the underlying XML using pugixml::xml_node::print
  */
 void XLSheet::print(std::basic_ostream<char>& ostr) const { xmlDocument().document_element().print(ostr); }
+
+
+// ========== BEGIN <sheetFormatPr> related member function definitions
+
+// ========== XLSheetFormatProperties member functions
+/**
+ * @details Constructor. Initializes an empty XLSheetFormatProperties object
+ */
+XLSheetFormatProperties::XLSheetFormatProperties() : m_sheetFormatPrNode(std::make_unique<XMLNode>()) {}
+
+/**
+ * @details Constructor. Initializes the member variables for the new XLSheetFormatProperties object.
+ */
+XLSheetFormatProperties::XLSheetFormatProperties(const XMLNode& node)
+ : m_sheetFormatPrNode(std::make_unique<XMLNode>(node))
+{
+    // defaultRowHeight attribute is required(!) 15.75 seems to be the default defaultRowHeight :)
+    XMLAttribute defaultRowHeight = appendAndGetAttribute(*m_sheetFormatPrNode, "defaultRowHeight", "15.75");
+}
+
+/**
+ * @details Copy constructor
+ */
+XLSheetFormatProperties::XLSheetFormatProperties(const XLSheetFormatProperties& other)
+    : m_sheetFormatPrNode(std::make_unique<XMLNode>(*other.m_sheetFormatPrNode))
+{}
+
+/**
+ * @details Move constructor
+ */
+XLSheetFormatProperties::XLSheetFormatProperties(XLSheetFormatProperties&& other) noexcept = default;
+
+/**
+ * @details
+ */
+XLSheetFormatProperties::~XLSheetFormatProperties() = default;
+
+/**
+ * @details Copy assignment operator
+ */
+XLSheetFormatProperties& XLSheetFormatProperties::operator=(const XLSheetFormatProperties& other)
+{
+    if (&other != this) *m_sheetFormatPrNode = *other.m_sheetFormatPrNode;
+    return *this;
+}
+
+/**
+ * @details Move assignment operator
+ */
+XLSheetFormatProperties& XLSheetFormatProperties::operator=(XLSheetFormatProperties&& other) noexcept = default;
+
+/**
+ * @details Returns the node empty status
+ */
+bool XLSheetFormatProperties::empty() const { return m_sheetFormatPrNode->empty(); }
+
+/**
+ * @details Attribute getter functions
+ */
+uint16_t XLSheetFormatProperties::baseColWidth()     const { return    m_sheetFormatPrNode->attribute("baseColWidth").as_uint(8)      ; }
+double   XLSheetFormatProperties::defaultColWidth()  const { return    m_sheetFormatPrNode->attribute("defaultColWidth").as_double(0) ; }
+double   XLSheetFormatProperties::defaultRowHeight() const { return    m_sheetFormatPrNode->attribute("defaultRowHeight").as_double(0); }
+bool     XLSheetFormatProperties::customHeight()     const { return    m_sheetFormatPrNode->attribute("customHeight").as_bool(false)  ; }
+bool     XLSheetFormatProperties::zeroHeight()       const { return    m_sheetFormatPrNode->attribute("zeroHeight").as_bool(false)    ; }
+bool     XLSheetFormatProperties::thickTop()         const { return    m_sheetFormatPrNode->attribute("thickTop").as_bool(false)      ; }
+bool     XLSheetFormatProperties::thickBottom()      const { return    m_sheetFormatPrNode->attribute("thickBottom").as_bool(false)   ; }
+uint8_t  XLSheetFormatProperties::outlineLevelRow()  const { return    m_sheetFormatPrNode->attribute("outlineLevelRow").as_uint(0)   ; }
+uint8_t  XLSheetFormatProperties::outlineLevelCol()  const { return    m_sheetFormatPrNode->attribute("outlineLevelCol").as_uint(0)   ; }
+
+/**
+ * @details Attribute setter functions
+ */
+bool XLSheetFormatProperties::setBaseColWidth(uint16_t baseColWidth)       { return appendAndSetAttribute(*m_sheetFormatPrNode, "baseColWidth",     std::to_string( baseColWidth     )).empty() == false; }
+bool XLSheetFormatProperties::setDefaultColWidth(double defaultColWidth)   { return appendAndSetAttribute(*m_sheetFormatPrNode, "defaultColWidth",  std::to_string( defaultColWidth  )).empty() == false; }
+bool XLSheetFormatProperties::setDefaultRowHeight(double defaultRowHeight) { return appendAndSetAttribute(*m_sheetFormatPrNode, "defaultRowHeight", std::to_string( defaultRowHeight )).empty() == false; }
+bool XLSheetFormatProperties::setCustomHeight(bool set)                    { return appendAndSetAttribute(*m_sheetFormatPrNode, "customHeight",     (set ? "true" : "false")          ).empty() == false; }
+bool XLSheetFormatProperties::setZeroHeight(bool set)                      { return appendAndSetAttribute(*m_sheetFormatPrNode, "zeroHeight",       (set ? "true" : "false")          ).empty() == false; }
+bool XLSheetFormatProperties::setThickTop(bool set)                        { return appendAndSetAttribute(*m_sheetFormatPrNode, "thickTop",         (set ? "true" : "false")          ).empty() == false; }
+bool XLSheetFormatProperties::setThickBottom(bool set)                     { return appendAndSetAttribute(*m_sheetFormatPrNode, "thickBottom",      (set ? "true" : "false")          ).empty() == false; }
+bool XLSheetFormatProperties::setOutlineLevelRow(uint8_t outlineLevelRow)  { return appendAndSetAttribute(*m_sheetFormatPrNode, "outlineLevelRow",  std::to_string( outlineLevelRow  )).empty() == false; }
+bool XLSheetFormatProperties::setOutlineLevelCol(uint8_t outlineLevelCol)  { return appendAndSetAttribute(*m_sheetFormatPrNode, "outlineLevelCol",  std::to_string( outlineLevelCol  )).empty() == false; }
+
+/**
+ * @details assemble a string summary about the sheet format properties
+ */
+std::string XLSheetFormatProperties::summary() const
+{
+    using namespace std::literals::string_literals;
+    return "baseColWidth is "s       + std::to_string(baseColWidth())
+         + ", defaultColWidth is "s  + std::to_string(defaultColWidth())
+         + ", defaultRowHeight is "s + std::to_string(defaultRowHeight())
+         + ", customHeight is "s     + (customHeight() ? "true"s : "false"s)
+         + ", zeroHeight: "s         + (zeroHeight()   ? "true"s : "false"s)
+         + ", thickTop: "s           + (thickTop()     ? "true"s : "false"s)
+         + ", thickBottom: "s        + (thickBottom()  ? "true"s : "false"s)
+         + ", outlineLevelRow: "s    + std::to_string(outlineLevelRow())
+         + ", outlineLevelCol is "s  + std::to_string(outlineLevelCol())
+    ;
+}
 
 
 // ========== BEGIN <conditionalFormatting> related member function definitions
@@ -1262,6 +1363,18 @@ void XLWorksheet::setDimension(std::string dimension)
 }
 
 /**
+ * @details overload with std::string range reference
+ */
+XLSheetFormatProperties XLWorksheet::sheetFormatProperties(bool createIfMissing) {
+    XMLNode sheetNode = xmlDocument().document_element();
+    if( createIfMissing )
+        return XLSheetFormatProperties(appendAndGetNode(sheetNode, "sheetFormatPr", m_nodeOrder));
+    else {
+        return XLSheetFormatProperties(sheetNode.child("sheetFormatPr"));
+    }
+}
+
+/**
  * @details
  */
 XLCellRange XLWorksheet::range() const { return range(XLCellReference("A1"), lastCell()); }
@@ -1352,7 +1465,7 @@ XLRow XLWorksheet::row(uint32_t rowNumber) const
  * column nodes do not hold any cell data. Columns are used solely to hold data regarding column formatting.
  * @todo Consider simplifying this function. Can any standard algorithms be used?
  */
-XLColumn XLWorksheet::column(uint16_t columnNumber) const
+XLColumn XLWorksheet::column(uint16_t columnNumber)
 {
     using namespace std::literals::string_literals;
 
@@ -1414,7 +1527,10 @@ XLColumn XLWorksheet::column(uint16_t columnNumber) const
         columnNode                                 = xmlDocument().document_element().child("cols").insert_child_before("col", columnNode);
         columnNode.append_attribute("min")         = columnNumber;
         columnNode.append_attribute("max")         = columnNumber;
-        columnNode.append_attribute("width")       = 9.8;    // NOLINT
+        double defaultColWidth = 9.8;   // hard-coded default
+        XLSheetFormatProperties fp = sheetFormatProperties(XLDoNotCreate);
+        if (not fp.empty()) defaultColWidth = fp.defaultColWidth();
+        columnNode.append_attribute("width")       = defaultColWidth;
         columnNode.append_attribute("customWidth") = 0;
     }
 
@@ -1423,7 +1539,10 @@ XLColumn XLWorksheet::column(uint16_t columnNumber) const
         columnNode                                 = xmlDocument().document_element().child("cols").append_child("col");
         columnNode.append_attribute("min")         = columnNumber;
         columnNode.append_attribute("max")         = columnNumber;
-        columnNode.append_attribute("width")       = 9.8;    // NOLINT
+        double defaultColWidth = 9.8;   // hard-coded default
+        XLSheetFormatProperties fp = sheetFormatProperties(XLDoNotCreate);
+        if (not fp.empty()) defaultColWidth = fp.defaultColWidth();
+        columnNode.append_attribute("width")       = defaultColWidth;
         columnNode.append_attribute("customWidth") = 0;
     }
 
@@ -1439,7 +1558,7 @@ XLColumn XLWorksheet::column(uint16_t columnNumber) const
  * @details Get the column with the given column reference by converting the columnRef into a column number
  *          and forwarding the implementation to XLColumn XLWorksheet::column(uint16_t columnNumber) const
  */
-XLColumn XLWorksheet::column(std::string const& columnRef) const { return column(XLCellReference::columnAsNumber(columnRef)); }
+XLColumn XLWorksheet::column(std::string const& columnRef) { return column(XLCellReference::columnAsNumber(columnRef)); }
 
 /**
  * @details Returns an XLCellReference to the last cell using rowCount() and columnCount() methods.
@@ -1550,7 +1669,7 @@ void XLWorksheet::updateSheetName(const std::string& oldName, const std::string&
 XLMergeCells & XLWorksheet::merges()
 {
     if (!m_merges.valid())
-        m_merges = XLMergeCells(xmlDocument().document_element(), m_nodeOrder);
+        m_merges = XLMergeCells(xmlDocument().document_element(), m_nodeOrder, parentDoc().sharedStrings());
     return m_merges;
 }
 
@@ -1616,8 +1735,8 @@ void XLWorksheet::unmergeCells(const std::string& rangeReference)
 /**
  * @details Retrieve the column's format
  */
-XLStyleIndex XLWorksheet::getColumnFormat(uint16_t columnNumber) const { return column(columnNumber).format(); }
-XLStyleIndex XLWorksheet::getColumnFormat(const std::string& columnNumber) const { return getColumnFormat(XLCellReference::columnAsNumber(columnNumber)); }
+XLStyleIndex XLWorksheet::getColumnFormat(uint16_t columnNumber) { return column(columnNumber).format(); }
+XLStyleIndex XLWorksheet::getColumnFormat(const std::string& columnNumber) { return getColumnFormat(XLCellReference::columnAsNumber(columnNumber)); }
 
 /**
  * @details Set the style for the identified column,

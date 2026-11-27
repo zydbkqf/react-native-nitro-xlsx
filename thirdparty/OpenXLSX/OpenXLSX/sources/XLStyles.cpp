@@ -1,4 +1,6 @@
 /*
+SPDX-License-Identifier: BSD-3-Clause
+SPDX-FileCopyrightText: Copyright (c) 2018, Kenneth Troldal Balslev
 
    ____                               ____      ___ ____       ____  ____      ___
   6MMMMb                              `MM(      )M' `MM'      6MMMMb\`MM(      )M'
@@ -49,6 +51,7 @@ YM      M9  MM    MM MM       MM    MM   d'  `MM.    MM            MM   d'  `MM.
 #include <memory>       // std::make_unique
 #include <stdexcept>    // std::invalid_argument
 #include <string>       // std::stoi, std::literals::string_literals
+#include <sstream>      // std::stringstream
 #include <vector>       // std::vector
 
 // ===== OpenXLSX Includes ===== //
@@ -760,6 +763,16 @@ size_t XLFont::fontSize() const
 }
 
 /**
+ * @details Returns a mutable control object for the font color property
+ */
+XLDataBarColor XLFont::fontDataBarColor()
+{
+    XMLNode color = appendAndGetNode(*m_fontNode, "color");
+    if (color.empty()) return XLDataBarColor{};
+    return XLDataBarColor(color);
+}
+
+/**
  * @details Returns the font color property
  */
 XLColor XLFont::fontColor() const
@@ -1028,6 +1041,58 @@ bool XLDataBarColor::setTheme(uint32_t newTheme)   {
 }
 
 /**
+ * @details getter for xml
+ */
+std::string XLDataBarColor::rawXml() const
+{
+    std::stringstream rawXml;
+    m_colorNode->print(rawXml);
+    return rawXml.str();
+}
+
+/**
+ * @details setter for xml
+ * @warning Use with extreme care!
+ */
+bool XLDataBarColor::setRawXml(std::string xml)
+{
+    const std::string expectedName = "color";
+
+    XMLDocument newNodeHierarchy;                                               // temporary XMLDocument to parse xml
+    // NOTE: XMLDocument::load_string ignores some invalid data, e.g. a leading greater-than sign '>' - might want to manually validate that in OpenXLSX
+    pugi::xml_parse_result result = newNodeHierarchy.load_string(xml.c_str());  // attempt to parse xml
+
+    /*** BEGIN validation checks of xml ***/
+    if (!result) {                                                              // if parse failed
+        using namespace std::literals::string_literals;                             // exception with parser error
+        throw XLInputError("XLDataBarColor::setRawXml: invalid xml ("s + result.description() + ")"s);
+    }
+    XMLNode colorNode = newNodeHierarchy.first_child();                         // if parsed XML has anything but exactly one (root) node
+    if (colorNode.empty() || not colorNode.next_sibling().empty()) {                // exception with according error
+        using namespace std::literals::string_literals;
+        throw XLInputError("XLDataBarColor::setRawXml: invalid xml (top level must be a single node)"s);
+    }
+    if (colorNode.name() != expectedName) {                                     // if parsed XML root node name does not match expectedName
+        using namespace std::literals::string_literals;                             // exception notifying of expected name
+        throw XLInputError("XLDataBarColor::setRawXml: invalid xml (top level XML node name must be "s + expectedName + ")"s);
+    }
+    /*** END validation checks of xml ***/
+
+    if (m_colorNode->empty()) return false;     // "nominal failure"
+
+    // XML should be valid -> replace node "in-place"
+    XMLNode parent = m_colorNode->parent();
+    XMLNode newColorNode = parent.insert_copy_after(colorNode, *m_colorNode);   // insert new color node after current color node - unfortunately, pugixml does not move across documents
+    parent.remove_child(*m_colorNode);                                          // delete current color node from document - this invalidates m_colorNode
+
+    // re-initialize m_colorNode
+    m_colorNode.reset();                                        // explicit reminder that currently m_colorNode is invalid
+    m_colorNode = std::make_unique<XMLNode>(newColorNode);      // re-assign to the new color node
+
+    return true;
+}
+
+/**
  * @details assemble a string summary about the color
  */
 std::string XLDataBarColor::summary() const
@@ -1236,7 +1301,7 @@ XLStyleIndex XLGradientStops::create(XLGradientStop copyFrom, std::string styleE
 std::string XLGradientStops::summary() const
 {
     std::string result{};
-    for(XLGradientStop stop : m_gradientStops)
+    for (XLGradientStop stop : m_gradientStops)
         result += stop.summary() + ", ";
     if (result.length() < 2) return ""; // if no stop summary was created - return empty string
     return result.substr(0, result.length() - 2);

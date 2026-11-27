@@ -8,7 +8,7 @@ TBD:
 
 TBC:
 ----
-* Does zippy.hpp line 10614 have bug in the return statement of the lambda to erase files from the result:
+* Does zippy.hpp line 1044 have bug in the return statement of the lambda to erase files from the result:
                                             return (subFolderDepth == rootDepth && filename.back() != '/') || (subFolderDepth > rootDepth);
 ?
 If I don't misread this, the condition filename.back() != '/' would delete all filenames from the result that are not directories, which would be in contradiction to the function description

@@ -1,4 +1,6 @@
 /*
+SPDX-License-Identifier: BSD-3-Clause
+SPDX-FileCopyrightText: Copyright (c) 2018, Kenneth Troldal Balslev
 
    ____                               ____      ___ ____       ____  ____      ___
   6MMMMb                              `MM(      )M' `MM'      6MMMMb\`MM(      )M'
@@ -60,6 +62,7 @@ YM      M9  MM    MM MM       MM    MM   d'  `MM.    MM            MM   d'  `MM.
 #include "XLCell.hpp"
 #include "XLCellIterator.hpp"
 #include "XLCellReference.hpp"
+#include "XLSharedStrings.hpp"
 #include "XLXmlParserForwardDeclarations.hpp"
 
 namespace OpenXLSX
@@ -71,12 +74,15 @@ namespace OpenXLSX
     class OPENXLSX_EXPORT XLCellRange
     {
         friend class XLCellIterator;
+        friend class XLCellReverseIterator;
 
         //----------------------------------------------------------------------------------------------------------------------
         //           Public Member Functions
         //----------------------------------------------------------------------------------------------------------------------
 
     public:
+        typedef XLCellReverseIterator reverse_iterator; // to be used by templated class XLReverseRange
+
         /**
          * @brief Default constructor for variable declaration
          */
@@ -174,6 +180,18 @@ namespace OpenXLSX
         XLCellIterator end() const;
 
         /**
+         * @brief provide a means to reverse-iterate through a cell range
+         * @return the reverse begin of the range (iterator to the last cell in the range)
+         */
+        XLCellReverseIterator rbegin() const;
+
+        /**
+         * @brief provide a means to reverse-iterate through a cell range
+         * @return the reverse end of the range (iterator to 1 before the first cell in the range)
+         */
+        XLCellReverseIterator rend() const;
+
+        /**
          * @brief
          */
         void clear();
@@ -202,6 +220,13 @@ namespace OpenXLSX
          * @returns true on success, false on failure
          */
         bool setFormat(XLStyleIndex cellFormatIndex);
+
+        /**
+         * @brief erase all cell XML content in range
+         * @return amount of cell XML nodes actually erased (0 if none)
+         * @warning this will break all existing references to the range (formulas etc), as well as potentially merged cell ranges - use at your own risk
+         */
+        uint64_t eraseRange();
 
         //----------------------------------------------------------------------------------------------------------------------
         //           Private Member Variables

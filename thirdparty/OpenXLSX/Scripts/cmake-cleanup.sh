@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: CC0-1.0
 
 # save original internal field separator & set it to newline
 DEFAULT_IFS=$IFS

@@ -1,4 +1,6 @@
 /*
+ *  SPDX-License-Identifier: BSL-1.0
+ *  SPDX-FileCopyrightText: Copyright 2014 Two Blue Cubes Ltd. All rights reserved.
  *  Created by Phil Nash on 19th December 2014
  *  Copyright 2014 Two Blue Cubes Ltd. All rights reserved.
  *
